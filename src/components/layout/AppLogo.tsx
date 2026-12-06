@@ -1,14 +1,16 @@
-
-import { Eye } from 'lucide-react';
 import Link from 'next/link';
-import { Badge } from "@/components/ui/badge";
 
 export default function AppLogo() {
   return (
-    <Link href="/" className="flex items-center gap-2 text-foreground hover:text-foreground/80 transition-colors">
-      <Eye className="h-6 w-6 text-primary" />
-      <span className="text-xl font-bold">EyeTriage</span>
-      <Badge variant="outline" className="text-xs text-primary border-primary/50">Beta</Badge>
+    <Link
+      href="/"
+      className="group inline-flex items-baseline gap-2 rounded-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      aria-label="EyeTriage home"
+    >
+      <span className="text-[1.0625rem] font-semibold tracking-[-0.02em]">
+        Eye<span className="text-primary">Triage</span>
+      </span>
+      <span className="font-mono text-[0.6875rem] uppercase tracking-wide text-muted-foreground">PH</span>
     </Link>
   );
 }

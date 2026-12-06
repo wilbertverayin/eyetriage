@@ -31,18 +31,18 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
       </head>
-      <body className="font-body antialiased">
+      <body className="font-sans antialiased">
         <ThemeProvider
             attribute="class"
             defaultTheme="system"
             enableSystem
             disableTransitionOnChange
         >
-          <div role="note" className="bg-amber-100 px-4 py-2 text-center text-sm font-medium text-amber-950 dark:bg-amber-900 dark:text-amber-50">Demo only. Results are simulated and are not medical advice.</div>
+          <div role="note" className="border-b border-triage-soon/40 bg-triage-soon-soft px-4 py-2 text-center text-[0.8125rem] text-triage-soon-ink"><span className="font-mono text-xs font-medium uppercase tracking-wide">Demo</span><span className="mx-2" aria-hidden="true">·</span>Decision support only. Not for clinical decisions and not medical advice.</div>
           <Header />
-          <main>
+          <main className="min-h-[60vh]">
             {children}
           </main>
           <Footer />

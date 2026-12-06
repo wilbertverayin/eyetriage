@@ -16,7 +16,6 @@ import { performEyeAnalysis } from '@/app/dashboard/actions';
 import type { AnalyzeEyeImageOutput, AnalyzeEyeImageInput } from '@/ai/flows/analyze-eye-image';
 import { useToast } from '@/hooks/use-toast';
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Separator } from '@/components/ui/separator';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const patientFormSchema = z.object({
@@ -85,14 +84,11 @@ interface UploadedImage {
 
 const MAX_IMAGES = 3;
 
-const SectionHeader: React.FC<{ title: string; icon: React.ReactNode; description?: string }> = ({ title, icon, description }) => (
-  <div className="mt-8 mb-4">
-    <div className="flex items-center gap-3 mb-1">
-      {icon}
-      <h3 className="text-xl font-semibold text-foreground">{title}</h3>
-    </div>
-    {description && <p className="text-sm text-muted-foreground ml-9">{description}</p>}
-    <Separator className="mt-2" />
+// `icon` is kept for call-site compatibility; the design system shows plain headings (see design.md).
+const SectionHeader: React.FC<{ title: string; icon?: React.ReactNode; description?: string }> = ({ title, description }) => (
+  <div className="mb-4 mt-10 border-b pb-2 first:mt-0">
+    <h3 className="text-base font-semibold text-foreground">{title}</h3>
+    {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
   </div>
 );
 
@@ -335,12 +331,12 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
 
 
   return (
-    <Card className="w-full shadow-lg">
-      <CardHeader>
-        <CardTitle className="font-headline text-2xl">Patient Information & Image Upload</CardTitle>
-        <CardDescription>Enter patient details, history, physical exam findings, and upload eye images for AI-powered triage. All fields are optional except the image(s).</CardDescription>
+    <Card className="w-full min-w-0 shadow-none">
+      <CardHeader className="border-b px-5 py-4 sm:px-6">
+        <CardTitle className="text-lg font-semibold">Patient record</CardTitle>
+        <CardDescription>All fields are optional except the eye photo.</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="px-5 pt-6 sm:px-6">
         <TooltipProvider>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -620,8 +616,8 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
                   <div className="flex items-center justify-center w-full">
                       <label 
                         htmlFor="dropzone-file" 
-                        className={`flex flex-col items-center justify-center w-full h-64 border-2 border-dashed rounded-lg cursor-pointer 
-                                    ${isDraggingOver ? 'border-primary bg-primary/10' : 'border-border bg-muted/50 hover:bg-muted'}
+                        className={`flex flex-col items-center justify-center w-full h-48 border border-dashed rounded-md cursor-pointer transition-colors duration-150
+                                    ${isDraggingOver ? 'border-primary bg-accent' : 'border-input bg-muted/60 hover:bg-muted'}
                                     ${uploadedImages.length >= MAX_IMAGES ? 'opacity-50 cursor-not-allowed' : ''}`}
                         onDragEnter={uploadedImages.length < MAX_IMAGES ? handleDragEnter : undefined} 
                         onDragLeave={uploadedImages.length < MAX_IMAGES ? handleDragLeave : undefined} 
@@ -629,7 +625,7 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
                         onDrop={uploadedImages.length < MAX_IMAGES ? handleDrop : undefined}
                       >
                           <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                              <UploadCloud className="w-10 h-10 mb-3 text-muted-foreground" />
+                              <UploadCloud className="w-7 h-7 mb-3 text-muted-foreground" aria-hidden="true" />
                               <p className="mb-2 text-sm text-muted-foreground">
                                 {uploadedImages.length >= MAX_IMAGES 
                                   ? `Maximum ${MAX_IMAGES} images uploaded`
@@ -648,11 +644,11 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
               </FormItem>
 
               {uploadedImages.length > 0 && (
-                <div className="mt-4 p-4 border rounded-md bg-muted/30">
+                <div className="mt-4 rounded-md border p-4">
                   <h4 className="text-sm font-medium mb-3 flex items-center gap-2"><ImageIcon size={16} />Uploaded Images:</h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                     {uploadedImages.map((image) => (
-                      <div key={image.id} className={`relative border-2 p-2 rounded-md ${primaryImageId === image.id ? 'border-primary shadow-lg' : 'border-border'}`}>
+                      <div key={image.id} className={`relative border-2 p-2 rounded-md ${primaryImageId === image.id ? 'border-primary' : 'border-border'}`}>
                         <Image src={image.preview} alt={`Eye image preview ${image.file.name}`} width={150} height={150} className="rounded-md object-contain w-full h-32" />
                         <div className="mt-2 flex flex-col space-y-1.5">
                            <Button 
@@ -663,7 +659,7 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
                             disabled={primaryImageId === image.id}
                             className="w-full text-xs"
                           >
-                            <Star className={`mr-1.5 h-3.5 w-3.5 ${primaryImageId === image.id ? 'fill-yellow-400 text-yellow-500' : ''}`} />
+                            <Star className={`mr-1.5 h-3.5 w-3.5 ${primaryImageId === image.id ? 'fill-current' : ''}`} />
                             {primaryImageId === image.id ? "Primary" : "Set as Primary"}
                           </Button>
                           <Button 
@@ -688,8 +684,8 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
                 </div>
               )}
               
-              <Button type="submit" className="w-full md:w-auto" disabled={isProcessing}>
-                {isProcessing ? "Processing AI Triage..." : "Perform AI Triage"}
+              <Button type="submit" size="lg" className="mt-2 w-full sm:w-auto" disabled={isProcessing}>
+                {isProcessing ? "Running triage…" : "Run triage"}
               </Button>
             </form>
           </Form>
