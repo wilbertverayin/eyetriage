@@ -12,7 +12,7 @@ export default function DashboardPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 md:py-12">
       <div className="max-w-[44rem]">
-        <h1 className="text-3xl font-semibold text-foreground">New triage</h1>
+        <h1 className="font-wide text-3xl font-extrabold uppercase tracking-[0.02em] text-foreground">New triage</h1>
         <p className="mt-2 leading-relaxed text-muted-foreground">
           Fill in what you know, add at least one photo of the eye, then run the triage. Leave out the
           patient&apos;s name and address.

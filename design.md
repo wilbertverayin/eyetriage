@@ -6,50 +6,44 @@ Amend this file when the system needs to grow; do not restyle pages one by one.
 ## Audience and tone
 - Audience: nurses, midwives and doctors in Philippine rural health units who see eye complaints and must decide whether to refer.
 - Use: record the case, photograph the eye, get a triage level and the reasoning.
-- Tone: utilitarian, clinical, calm. It should read like a hospital form, not a startup landing page.
+- Tone: clinical print. The vocabulary comes from eye care itself: the visual acuity chart, the slit-lamp reticle, the medicine package insert, the referral time line. Not a SaaS landing page.
 
-## Genre
-modern-minimal (clinical register)
+## Signature elements (use these, do not swap for generic patterns)
+1. **Acuity-chart headline**: uppercase Archivo Expanded lines that step down in size, each with its Snellen notation (20/200 → 20/50) on the right and a hairline under it. Sizes use container query units so lines never wrap.
+2. **Live eye** (`src/components/home/EyeModel.tsx`, three.js): procedural shader iris with brown pigment, follows the pointer and makes idle saccades. Pupil dilates in dark mode and constricts when the main button is hovered (`shineLight` in `eye-events.ts`). It is lazy-loaded, renders a static frame under reduced motion, and pauses when off screen.
+3. **Reticle**: a thin degree ring (SVG) around the eye, captioned "Fig. 1".
+4. **Time axis** (`src/components/triage/TimeAxis.tsx`): triage levels as bars on a real time line (today, 24 h, 7 days, next visit). Used on the home page and, compact and highlighted, in the result panel.
+5. **Package insert**: "Read before use" sheet with Directions (1, 2, 3) and Warnings (a, b, c, d), ink border, column rule.
 
-## Page families
-- Marketing (`/`): left-aligned title + triage-levels panel, numbered steps, safety note, support/feedback. No hero imagery.
-- App (`/dashboard`): page heading, form left, sticky result column right (stacks on mobile). No decoration.
-- Content (`/support`, `/auth`, `/profile`): single column, max 40rem, typography only.
+## Banned here
+- Coloured left-border highlight cards, icon-in-circle feature cards, three-up feature grids.
+- Gradients, glows, blurred blobs, glassmorphism, pill buttons, drop shadows.
+- Italic headings. Emoji.
 
 ## Theme (OKLCH channels in `src/app/globals.css`, used as `oklch(var(--x) / <alpha>)`)
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--background` | 99% 0.003 250 | 17% 0.012 255 | paper |
-| `--foreground` | 22% 0.02 255 | 94% 0.005 250 | ink |
-| `--muted-foreground` | 48% 0.02 255 | 70% 0.015 250 | secondary text |
-| `--border` | 90% 0.008 250 | 30% 0.015 255 | rules, card edges |
-| `--primary` | 43% 0.11 245 | 72% 0.11 240 | the one accent: primary buttons, links, focus |
-| `--triage-urgent` | 52% 0.19 27 | 66% 0.17 27 | Urgent only |
-| `--triage-soon` | 72% 0.15 75 | 78% 0.14 75 | Refer within a week only |
-| `--triage-local` | 55% 0.12 155 | 70% 0.13 155 | Manage locally only |
+| `--background` | 97.5% 0.008 85 | 16% 0.01 260 | warm paper |
+| `--foreground` | 19% 0.015 260 | 93% 0.008 85 | ink; also rules at 80% and 15% |
+| `--primary` | = ink | = paper | buttons: ink fill |
+| `--muted-foreground` | 45% 0.015 260 | 70% 0.012 85 | secondary text |
+| `--ring` | 48% 0.15 255 | 72% 0.12 250 | focus only |
+| `--triage-urgent` / `-soon` / `-local` | red / ochre / green | lighter | triage levels only |
 
-Rules: the accent covers under 5% of a screen. Red, amber and green are reserved for triage levels and errors; never for decoration.
+The accent is ink (monochrome). The only colour on a page comes from the eye's iris and the triage levels. Shader colours live in `EyeModel.tsx` because they are pigment, not UI.
 
 ## Typography
-- One family: Geist (400 body, 500 labels, 600 headings). Geist Mono for codes, step numbers and the "Demo" tag.
-- Headings: roman, tracking `-0.02em`. Never italic.
-- Aliases `font-headline` and `font-body` both map to Geist so older components follow the system.
+- Archivo (variable width). Display: `.font-wide` (wdth 125), weight 800, uppercase, slight positive tracking. Body: Archivo 400 at normal width.
+- IBM Plex Mono for notations, captions, tick labels, clause numbers and the demo bar.
+- `font-headline` / `font-body` aliases map to Archivo so older components follow.
 
-## Shape and spacing
-- Radius 6px (`--radius: 0.375rem`). No pill buttons, no large shadows; cards use a 1px border and no shadow.
-- Tailwind 4pt spacing scale. Sections use `py-16 md:py-24`.
+## Shape, rules and spacing
+- Radius 2px (`--radius: 0.125rem`). Structure comes from rules: ink rules (`border-foreground/80`) for frames, hairlines (`border-foreground/15`) inside.
+- Sections `py-16 md:py-20`; max width `max-w-6xl`.
 
 ## Motion
-- Colour transitions only (150ms). No reveals, no scale on hover, no pulsing.
-- Respect `prefers-reduced-motion`.
-
-## Microinteractions
-- Silent success where possible; toasts only for form send results.
-- Visible `:focus-visible` ring in `--ring`, never animated.
+- The eye is the only animation. UI uses 150ms colour transitions; no reveals, no hover scaling.
 
 ## CTA voice
-- Primary: filled accent, 6px radius, verb first ("Start a triage", "Run triage").
-- Secondary: text link with underline on hover.
-
-## What pages must share
-Wordmark, Geist, the accent and its limits, the 6px radius, the demo notice bar, the inline footer.
+- Primary: ink-filled, 2px radius, verb first ("Start a triage", "Run triage").
+- Secondary: underlined text link.

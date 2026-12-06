@@ -1,4 +1,7 @@
-/* Hallmark · genre: modern-minimal · macrostructure: Workbench (app) / Long Document (marketing) · design-system: design.md · designed-as-app */
+/* Hallmark · theme: custom (vibe: "eye chart, package insert, warm paper, ink") · paper oklch(97.5% 0.008 85) · accent: ink (monochrome) + triage hues
+ * display: Archivo Expanded 800 · body: Archivo 400 · mono: IBM Plex Mono · axes: light / grotesk-sans wide / neutral
+ * macrostructure: bespoke (acuity-chart hero + live 3D eye, time-axis chart, insert sheet) · design-system: design.md · designed-as-app
+ * pre-emit critique: P4 H4 E4 S5 R4 V5 */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -6,34 +9,34 @@
 /* Colour tokens are OKLCH channels; Tailwind wraps them as oklch(var(--x) / <alpha-value>). */
 @layer base {
   :root {
-    --background: 99% 0.003 250;
-    --foreground: 22% 0.02 255;
+    --background: 97.5% 0.008 85;
+    --foreground: 19% 0.015 260;
 
-    --card: 100% 0 0;
-    --card-foreground: 22% 0.02 255;
-    --popover: 100% 0 0;
-    --popover-foreground: 22% 0.02 255;
+    --card: 99% 0.004 85;
+    --card-foreground: 19% 0.015 260;
+    --popover: 99% 0.004 85;
+    --popover-foreground: 19% 0.015 260;
 
-    --muted: 96.5% 0.005 250;
-    --muted-foreground: 48% 0.02 255;
+    --muted: 94.5% 0.01 85;
+    --muted-foreground: 45% 0.015 260;
 
-    --border: 90% 0.008 250;
-    --input: 87% 0.01 250;
+    --border: 86% 0.012 85;
+    --input: 78% 0.012 85;
 
-    --primary: 43% 0.11 245;
-    --primary-foreground: 98.5% 0.005 250;
+    --primary: 19% 0.015 260;
+    --primary-foreground: 97.5% 0.008 85;
 
-    --secondary: 95.5% 0.008 250;
-    --secondary-foreground: 25% 0.02 255;
+    --secondary: 93% 0.01 85;
+    --secondary-foreground: 19% 0.015 260;
 
-    --accent: 95% 0.02 245;
-    --accent-foreground: 30% 0.08 245;
+    --accent: 92% 0.014 85;
+    --accent-foreground: 19% 0.015 260;
 
     --destructive: 52% 0.19 27;
     --destructive-foreground: 98.5% 0 0;
 
-    --ring: 55% 0.14 245;
-    --radius: 0.375rem;
+    --ring: 48% 0.15 255;
+    --radius: 0.125rem;
 
     --triage-urgent: 52% 0.19 27;
     --triage-urgent-soft: 96% 0.02 27;
@@ -60,33 +63,33 @@
   }
 
   .dark {
-    --background: 17% 0.012 255;
-    --foreground: 94% 0.005 250;
+    --background: 16% 0.01 260;
+    --foreground: 93% 0.008 85;
 
-    --card: 20.5% 0.014 255;
-    --card-foreground: 94% 0.005 250;
-    --popover: 20.5% 0.014 255;
-    --popover-foreground: 94% 0.005 250;
+    --card: 19% 0.012 260;
+    --card-foreground: 93% 0.008 85;
+    --popover: 19% 0.012 260;
+    --popover-foreground: 93% 0.008 85;
 
-    --muted: 24% 0.014 255;
-    --muted-foreground: 70% 0.015 250;
+    --muted: 22% 0.012 260;
+    --muted-foreground: 70% 0.012 85;
 
-    --border: 30% 0.015 255;
-    --input: 33% 0.015 255;
+    --border: 31% 0.012 260;
+    --input: 38% 0.012 260;
 
-    --primary: 72% 0.11 240;
-    --primary-foreground: 18% 0.02 255;
+    --primary: 93% 0.008 85;
+    --primary-foreground: 16% 0.01 260;
 
-    --secondary: 25% 0.014 255;
-    --secondary-foreground: 90% 0.005 250;
+    --secondary: 24% 0.012 260;
+    --secondary-foreground: 93% 0.008 85;
 
-    --accent: 27% 0.03 245;
-    --accent-foreground: 88% 0.04 240;
+    --accent: 26% 0.012 260;
+    --accent-foreground: 93% 0.008 85;
 
     --destructive: 66% 0.17 27;
     --destructive-foreground: 18% 0.02 255;
 
-    --ring: 72% 0.11 240;
+    --ring: 72% 0.12 250;
 
     --triage-urgent: 66% 0.17 27;
     --triage-urgent-soft: 25% 0.05 27;
@@ -130,8 +133,16 @@
   h3,
   h4 {
     font-style: normal;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
     overflow-wrap: anywhere;
+  }
+}
+
+@layer utilities {
+  /* Archivo is variable on width; "wide" is the optotype-like display cut. */
+  .font-wide {
+    font-stretch: 125%;
+    font-variation-settings: "wdth" 125;
   }
 }
 

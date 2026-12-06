@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 export default function SupportPage() {
   return (
     <div className="mx-auto max-w-[40rem] px-4 py-12 sm:px-6 md:py-16">
-      <h1 className="text-3xl font-semibold text-foreground">Support EyeTriage</h1>
+      <h1 className="font-wide text-3xl font-extrabold uppercase tracking-[0.02em] text-foreground">Support EyeTriage</h1>
       <p className="mt-3 leading-relaxed text-muted-foreground">
         Donations keep EyeTriage free for health workers and pay for server costs and further development. Thank you.
       </p>

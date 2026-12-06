@@ -31,7 +31,7 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
       </head>
       <body className="font-sans antialiased">
         <ThemeProvider
@@ -40,7 +40,7 @@ export default function RootLayout({
             enableSystem
             disableTransitionOnChange
         >
-          <div role="note" className="border-b border-triage-soon/40 bg-triage-soon-soft px-4 py-2 text-center text-[0.8125rem] text-triage-soon-ink"><span className="font-mono text-xs font-medium uppercase tracking-wide">Demo</span><span className="mx-2" aria-hidden="true">·</span>Decision support only. Not for clinical decisions and not medical advice.</div>
+          <div role="note" className="bg-foreground px-4 py-1.5 text-center font-mono text-[0.75rem] text-background">DEMO — decision support only. Not for clinical decisions and not medical advice.</div>
           <Header />
           <main className="min-h-[60vh]">
             {children}

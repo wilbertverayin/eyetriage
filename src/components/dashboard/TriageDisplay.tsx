@@ -1,6 +1,7 @@
 import type { AnalyzeEyeImageOutput } from '@/ai/flows/analyze-eye-image';
 import { AlertTriangle, CalendarClock, CheckCircle2, AlertCircle } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import TimeAxis, { type TriageLevel } from '@/components/triage/TimeAxis';
 
 interface TriageDisplayProps {
   result: AnalyzeEyeImageOutput | { error: string } | null;
@@ -10,19 +11,19 @@ interface TriageDisplayProps {
 const levelStyle = (urgency: AnalyzeEyeImageOutput['triageUrgency'] | undefined) => {
   switch (urgency) {
     case 'Urgent':
-      return { Icon: AlertTriangle, label: 'Urgent', text: 'text-triage-urgent', rule: 'border-t-triage-urgent', soft: 'bg-triage-urgent-soft' };
+      return { Icon: AlertTriangle, level: 'urgent' as TriageLevel, label: 'Urgent', text: 'text-triage-urgent' };
     case 'Refer Within Week':
-      return { Icon: CalendarClock, label: 'Refer within a week', text: 'text-triage-soon-ink', rule: 'border-t-triage-soon', soft: 'bg-triage-soon-soft' };
+      return { Icon: CalendarClock, level: 'soon' as TriageLevel, label: 'Refer within a week', text: 'text-triage-soon-ink' };
     case 'Manage Locally':
-      return { Icon: CheckCircle2, label: 'Manage locally', text: 'text-triage-local', rule: 'border-t-triage-local', soft: 'bg-triage-local-soft' };
+      return { Icon: CheckCircle2, level: 'local' as TriageLevel, label: 'Manage locally', text: 'text-triage-local' };
     default:
-      return { Icon: CheckCircle2, label: String(urgency ?? 'Result'), text: 'text-foreground', rule: 'border-t-border', soft: 'bg-muted' };
+      return { Icon: CheckCircle2, level: undefined, label: String(urgency ?? 'Result'), text: 'text-foreground' };
   }
 };
 
 function Panel({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <section aria-live="polite" aria-label="Triage result" className={`rounded-md border bg-card ${className}`}>
+    <section aria-live="polite" aria-label="Triage result" className={`border border-foreground/80 bg-card ${className}`}>
       {children}
     </section>
   );
@@ -54,11 +55,9 @@ export default function TriageDisplay({ result, isProcessing }: TriageDisplayPro
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             The suggested level and its reasoning appear here after you run the triage.
           </p>
-          <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
-            <li className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-triage-urgent" aria-hidden="true" />Urgent</li>
-            <li className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-triage-soon" aria-hidden="true" />Refer within a week</li>
-            <li className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-triage-local" aria-hidden="true" />Manage locally</li>
-          </ul>
+          <div className="mt-5">
+            <TimeAxis compact />
+          </div>
         </div>
       </Panel>
     );
@@ -78,16 +77,21 @@ export default function TriageDisplay({ result, isProcessing }: TriageDisplayPro
     );
   }
 
-  const { Icon, label, text, rule, soft } = levelStyle(result.triageUrgency);
+  const { Icon, level, label, text } = levelStyle(result.triageUrgency);
 
   return (
-    <Panel className={`border-t-4 ${rule}`}>
-      <div className={`px-5 py-4 ${soft}`}>
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Suggested level</p>
-        <p className={`mt-1 flex items-center gap-2 text-2xl font-semibold ${text}`}>
-          <Icon className="h-6 w-6 shrink-0" aria-hidden="true" />
+    <Panel>
+      <div className="border-b border-foreground/15 px-5 py-4">
+        <p className="font-mono text-[0.6875rem] uppercase tracking-wide text-muted-foreground">Suggested level</p>
+        <p className={`mt-1 flex items-center gap-2 font-wide text-xl font-extrabold uppercase tracking-[0.02em] ${text}`}>
+          <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
           {label}
         </p>
+        {level && (
+          <div className="mt-4">
+            <TimeAxis compact highlight={level} />
+          </div>
+        )}
       </div>
       <div className="px-5 py-4">
         <h2 className="text-sm font-semibold text-foreground">Reasoning</h2>

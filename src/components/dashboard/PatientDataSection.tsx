@@ -331,8 +331,8 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
 
 
   return (
-    <Card className="w-full min-w-0 shadow-none">
-      <CardHeader className="border-b px-5 py-4 sm:px-6">
+    <Card className="w-full min-w-0 rounded-none border-foreground/80 shadow-none">
+      <CardHeader className="border-b border-foreground/15 px-5 py-4 sm:px-6">
         <CardTitle className="text-lg font-semibold">Patient record</CardTitle>
         <CardDescription>All fields are optional except the eye photo.</CardDescription>
       </CardHeader>
