@@ -3,13 +3,14 @@
 
 import { analyzeEyeImage, AnalyzeEyeImageInput, AnalyzeEyeImageOutput } from "@/ai/flows/analyze-eye-image";
 import { summarizeOphthalmologistReviews, SummarizeOphthalmologistReviewsInput, SummarizeOphthalmologistReviewsOutput } from "@/ai/flows/summarize-ophthalmologist-reviews";
+import { hasAiApiKey } from "@/ai/gemini";
 import type { Ophthalmologist } from "@/lib/constants";
 
 
 
 export async function performEyeAnalysis(input: AnalyzeEyeImageInput): Promise<AnalyzeEyeImageOutput | { error: string }> {
-  if (!process.env.GOOGLE_GENAI_API_KEY && !process.env.GOOGLE_API_KEY) {
-    console.error("GOOGLE_GENAI_API_KEY is not set; AI triage is unavailable.");
+  if (!hasAiApiKey()) {
+    console.error("Neither GOOGLE_GENAI_API_KEY nor GROQ_API_KEY is set; AI triage is unavailable.");
     return { error: "AI triage is not configured on the server. Please contact the EyeTriage team." };
   }
   try {
@@ -44,8 +45,8 @@ export async function performEyeAnalysis(input: AnalyzeEyeImageInput): Promise<A
 }
 
 export async function summarizeReviews(input: SummarizeOphthalmologistReviewsInput): Promise<SummarizeOphthalmologistReviewsOutput | { error: string }> {
-  if (!process.env.GOOGLE_GENAI_API_KEY && !process.env.GOOGLE_API_KEY) {
-    console.error("GOOGLE_GENAI_API_KEY or GOOGLE_API_KEY is not set in the environment variables for summarizeReviews.");
+  if (!hasAiApiKey()) {
+    console.error("Neither GOOGLE_GENAI_API_KEY nor GROQ_API_KEY is set for summarizeReviews.");
     // For summarizeReviews, we return an error if key is missing, not mock data, as per focused request.
     return { error: "AI service is not configured for reviews. API key is missing. Please set GOOGLE_GENAI_API_KEY in your .env file." };
   }

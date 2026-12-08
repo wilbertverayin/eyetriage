@@ -4,6 +4,8 @@
  * so we call /v1beta/interactions directly.
  */
 
+import { generateJsonWithGroq } from '@/ai/groq';
+
 const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/interactions';
 
 // Tried in order; the next one is used when a model is overloaded (503) or unavailable (404).
@@ -43,11 +45,27 @@ function outputText(res: InteractionResponse): string {
     .trim();
 }
 
-/** Sends the input to Gemini and parses the reply as JSON matching `schema`. */
+/** Sends the input to Gemini, or Groq when Gemini fails, and parses the reply as JSON matching `schema`. */
 export async function generateJson<T>(input: InputPart[], schema: object): Promise<T> {
-  const apiKey = getApiKey();
-  if (!apiKey) throw new Error('GOOGLE_GENAI_API_KEY is not set.');
+  const geminiKey = getApiKey();
+  const groqKey = process.env.GROQ_API_KEY;
+  if (!geminiKey && !groqKey) throw new Error('No AI API key is set (GOOGLE_GENAI_API_KEY or GROQ_API_KEY).');
+  if (!geminiKey) return generateJsonWithGroq<T>(groqKey!, input, schema);
+  if (!groqKey) return generateJsonWithGemini<T>(geminiKey, input, schema);
 
+  try {
+    return await generateJsonWithGemini<T>(geminiKey, input, schema);
+  } catch (error) {
+    console.warn(`Gemini failed, falling back to Groq: ${error instanceof Error ? error.message : error}`);
+    return generateJsonWithGroq<T>(groqKey, input, schema);
+  }
+}
+
+export function hasAiApiKey(): boolean {
+  return Boolean(getApiKey() || process.env.GROQ_API_KEY);
+}
+
+async function generateJsonWithGemini<T>(apiKey: string, input: InputPart[], schema: object): Promise<T> {
   let lastError = 'No Gemini model configured.';
   // Free-tier models are often briefly overloaded; go through the list twice with a pause.
   for (let round = 0; round < 2; round++) {

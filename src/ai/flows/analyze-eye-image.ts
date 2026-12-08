@@ -176,7 +176,7 @@ export async function analyzeEyeImage(input: AnalyzeEyeImageInput): Promise<Anal
   );
   const result = AnalyzeEyeImageOutputSchema.safeParse(raw);
   if (!result.success) {
-    console.error('Gemini triage output failed validation:', result.error.issues);
+    console.error('AI triage output failed validation:', result.error.issues);
     throw new Error('AI model did not return the expected output structure.');
   }
   return result.data;

@@ -38,7 +38,7 @@ const directions = [
 const warnings = [
   'It is decision support. It does not replace your clinical judgment; every diagnosis and treatment decision stays with you.',
   'EyeTriage does not save patient data or images.',
-  'To produce a result, the details and photo you enter are sent to Google’s Gemini AI service.',
+  'To produce a result, the details and photo you enter are sent to Google’s Gemini AI service, or to Groq when Gemini is busy.',
   'Do not enter names, full addresses or anything else that identifies the patient.',
 ];
 
