@@ -2,7 +2,6 @@
 
 import React from 'react';
 import Link from 'next/link';
-import dynamic from 'next/dynamic';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
@@ -11,9 +10,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { sendFeedback } from '@/app/feedback-action';
 import TimeAxis from '@/components/triage/TimeAxis';
-import { shineLight } from '@/components/home/eye-events';
-
-const EyeModel = dynamic(() => import('@/components/home/EyeModel'), { ssr: false });
 
 // The headline is set like a visual acuity chart: each line smaller, with its notation.
 // Sizes are fractions of the headline's own width (container query units), so it never overflows.
@@ -46,51 +42,6 @@ const warnings = [
   'Do not enter names, full addresses or anything else that identifies the patient.',
 ];
 
-function Reticle() {
-  const ticks = Array.from({ length: 72 }, (_, i) => i * 5);
-  // Round so server and client render identical attribute strings (avoids a hydration mismatch).
-  const r3 = (n: number) => Math.round(n * 1000) / 1000;
-  return (
-    <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full text-foreground" aria-hidden="true">
-      <circle cx="50" cy="50" r="47.5" fill="none" stroke="currentColor" strokeOpacity="0.35" strokeWidth="0.2" />
-      {ticks.map((deg) => {
-        const long = deg % 30 === 0;
-        const a = (deg * Math.PI) / 180;
-        const r1 = long ? 44.5 : 46;
-        return (
-          <line
-            key={deg}
-            x1={r3(50 + Math.cos(a) * r1)}
-            y1={r3(50 + Math.sin(a) * r1)}
-            x2={r3(50 + Math.cos(a) * 47.5)}
-            y2={r3(50 + Math.sin(a) * 47.5)}
-            stroke="currentColor"
-            strokeOpacity={long ? 0.7 : 0.3}
-            strokeWidth={long ? 0.3 : 0.2}
-          />
-        );
-      })}
-      {[0, 90, 180, 270].map((deg) => {
-        const a = ((deg - 90) * Math.PI) / 180;
-        return (
-          <text
-            key={deg}
-            x={r3(50 + Math.cos(a) * 41.5)}
-            y={r3(50 + Math.sin(a) * 41.5)}
-            textAnchor="middle"
-            dominantBaseline="middle"
-            className="fill-current font-mono"
-            fillOpacity="0.55"
-            fontSize="2.2"
-          >
-            {deg}°
-          </text>
-        );
-      })}
-    </svg>
-  );
-}
-
 export default function HomePage() {
   const { toast } = useToast();
   const [isSendingFeedback, setIsSendingFeedback] = React.useState(false);
@@ -115,10 +66,10 @@ export default function HomePage() {
 
   return (
     <>
-      {/* Opening: acuity-chart headline beside a live eye */}
+      {/* Opening: acuity-chart headline */}
       <section id="about" className="scroll-mt-20">
-        <div className="mx-auto grid max-w-6xl gap-12 px-4 pb-12 pt-10 sm:px-6 md:pt-14 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-center lg:gap-14 lg:pb-16">
-          <div className="min-w-0">
+        <div className="mx-auto max-w-6xl px-4 pb-12 pt-10 sm:px-6 md:pt-14 lg:pb-16">
+          <div className="min-w-0 max-w-[36rem]">
             <h1 className="font-wide font-extrabold uppercase leading-[0.98] text-foreground [container-type:inline-size]">
               {chartLines.map((line) => (
                 <span
@@ -150,10 +101,6 @@ export default function HomePage() {
                 asChild
                 size="lg"
                 className="h-12 px-6 text-[0.9375rem]"
-                onPointerEnter={() => shineLight(true)}
-                onPointerLeave={() => shineLight(false)}
-                onFocus={() => shineLight(true)}
-                onBlur={() => shineLight(false)}
               >
                 <Link href="/dashboard">
                   Start a triage <ArrowRight aria-hidden="true" />
@@ -169,18 +116,6 @@ export default function HomePage() {
             <p className="mt-6 font-mono text-xs text-muted-foreground">Built by Filipino doctors and developers. Free to use.</p>
           </div>
 
-          <figure className="mx-auto w-full max-w-[30rem] min-w-0">
-            <div className="relative aspect-square">
-              <Reticle />
-              <div className="absolute inset-[11%]">
-                <EyeModel />
-              </div>
-            </div>
-            <figcaption className="mt-3 flex justify-between gap-4 border-t border-foreground/15 pt-2 font-mono text-[0.6875rem] text-muted-foreground">
-              <span>Fig. 1 — Anterior segment</span>
-              <span className="hidden sm:inline">It follows your cursor</span>
-            </figcaption>
-          </figure>
         </div>
       </section>
 

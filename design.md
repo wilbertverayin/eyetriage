@@ -6,14 +6,12 @@ Amend this file when the system needs to grow; do not restyle pages one by one.
 ## Audience and tone
 - Audience: nurses, midwives and doctors in Philippine rural health units who see eye complaints and must decide whether to refer.
 - Use: record the case, photograph the eye, get a triage level and the reasoning.
-- Tone: clinical print. The vocabulary comes from eye care itself: the visual acuity chart, the slit-lamp reticle, the medicine package insert, the referral time line. Not a SaaS landing page.
+- Tone: clinical print. The vocabulary comes from eye care itself: the visual acuity chart, the medicine package insert, the referral time line. Not a SaaS landing page.
 
 ## Signature elements (use these, do not swap for generic patterns)
 1. **Acuity-chart headline**: uppercase Archivo Expanded lines that step down in size, each with its Snellen notation (20/200 → 20/50) on the right and a hairline under it. Sizes use container query units so lines never wrap.
-2. **Live eye** (`src/components/home/EyeModel.tsx`, three.js): procedural shader iris with brown pigment, follows the pointer and makes idle saccades. Pupil dilates in dark mode and constricts when the main button is hovered (`shineLight` in `eye-events.ts`). It is lazy-loaded, renders a static frame under reduced motion, and pauses when off screen.
-3. **Reticle**: a thin degree ring (SVG) around the eye, captioned "Fig. 1".
-4. **Time axis** (`src/components/triage/TimeAxis.tsx`): triage levels as bars on a real time line (today, 24 h, 7 days, next visit). Used on the home page and, compact and highlighted, in the result panel.
-5. **Package insert**: "Read before use" sheet with Directions (1, 2, 3) and Warnings (a, b, c, d), ink border, column rule.
+2. **Time axis** (`src/components/triage/TimeAxis.tsx`): triage levels as bars on a real time line (today, 24 h, 7 days, next visit). Used on the home page and, compact and highlighted, in the result panel.
+3. **Package insert**: "Read before use" sheet with Directions (1, 2, 3) and Warnings (a, b, c, d), ink border, column rule.
 
 ## Banned here
 - Coloured left-border highlight cards, icon-in-circle feature cards, three-up feature grids.
@@ -30,7 +28,7 @@ Amend this file when the system needs to grow; do not restyle pages one by one.
 | `--ring` | 48% 0.15 255 | 72% 0.12 250 | focus only |
 | `--triage-urgent` / `-soon` / `-local` | red / ochre / green | lighter | triage levels only |
 
-The accent is ink (monochrome). The only colour on a page comes from the eye's iris and the triage levels. Shader colours live in `EyeModel.tsx` because they are pigment, not UI.
+The accent is ink (monochrome). The only colour on a page comes from the triage levels.
 
 ## Typography
 - Archivo (variable width). Display: `.font-wide` (wdth 125), weight 800, uppercase, slight positive tracking. Body: Archivo 400 at normal width.
@@ -42,7 +40,7 @@ The accent is ink (monochrome). The only colour on a page comes from the eye's i
 - Sections `py-16 md:py-20`; max width `max-w-6xl`.
 
 ## Motion
-- The eye is the only animation. UI uses 150ms colour transitions; no reveals, no hover scaling.
+- No animation. UI uses 150ms colour transitions; no reveals, no hover scaling.
 
 ## CTA voice
 - Primary: ink-filled, 2px radius, verb first ("Start a triage", "Run triage").
