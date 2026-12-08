@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useRef, useId } from 'react';
-import { useForm, SubmitHandler } from 'react-hook-form';
+import { useForm, SubmitHandler, SubmitErrorHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,13 +10,16 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { UploadCloud, Image as ImageIcon, AlertCircle, User, Activity, BookOpen, Users2, ShieldQuestion, Eye, HeartPulse, ShieldAlert, History, SigmaSquare, TestTubeDiagonal, MapPin, Settings, Trash2, Star } from 'lucide-react';
+import { UploadCloud, Image as ImageIcon, AlertCircle, Trash2, Star } from 'lucide-react';
 import Image from 'next/image';
 import { performEyeAnalysis } from '@/app/dashboard/actions';
 import type { AnalyzeEyeImageOutput, AnalyzeEyeImageInput } from '@/ai/flows/analyze-eye-image';
 import { useToast } from '@/hooks/use-toast';
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 const patientFormSchema = z.object({
   // Demographics
@@ -84,9 +87,17 @@ interface UploadedImage {
 
 const MAX_IMAGES = 3;
 
-// `icon` is kept for call-site compatibility; the design system shows plain headings (see design.md).
-const SectionHeader: React.FC<{ title: string; icon?: React.ReactNode; description?: string }> = ({ title, description }) => (
-  <div className="mb-4 mt-10 border-b pb-2 first:mt-0">
+interface FormSection {
+  id: string;
+  title: string;
+  description?: string;
+  content: React.ReactNode;
+}
+
+const PHOTO_SECTION = 'photo';
+
+const SectionHeader: React.FC<{ title: string; description?: string }> = ({ title, description }) => (
+  <div className="mb-4 border-b pb-2">
     <h3 className="text-base font-semibold text-foreground">{title}</h3>
     {description && <p className="mt-0.5 text-sm text-muted-foreground">{description}</p>}
   </div>
@@ -97,6 +108,8 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
   const [primaryImageId, setPrimaryImageId] = useState<string | null>(null);
   const [imageError, setImageError] = useState<string | null>(null);
   const [isDraggingOver, setIsDraggingOver] = useState(false);
+  const [isTabbed, setIsTabbed] = useState(true);
+  const [activeSection, setActiveSection] = useState(PHOTO_SECTION);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   const generatedId = useId();
@@ -224,6 +237,7 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
 
   const onSubmit: SubmitHandler<PatientFormValues> = async (data) => {
     if (uploadedImages.length === 0 || !primaryImageId) {
+      setActiveSection(PHOTO_SECTION);
       setImageError("Please upload at least one eye image and select a primary image for analysis.");
       toast({ title: "Image Required", description: "An eye image is required for triage, and one must be set as primary.", variant: "destructive" });
       return;
@@ -288,6 +302,11 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
     }
   };
   
+  const onInvalid: SubmitErrorHandler<PatientFormValues> = (errors) => {
+    if (errors.age) setActiveSection('demographics');
+    else if (errors.chiefComplaint) setActiveSection('history');
+  };
+
   const visualAcuityTooltipContent = (
     <div className="w-auto max-w-xs p-1 text-sm">
       <p className="font-bold">Visual Acuity (VA)</p>
@@ -330,18 +349,86 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
   );
 
 
-  return (
-    <Card className="w-full min-w-0 rounded-none border-foreground/80 shadow-none">
-      <CardHeader className="border-b border-foreground/15 px-5 py-4 sm:px-6">
-        <CardTitle className="text-lg font-semibold">Patient record</CardTitle>
-        <CardDescription>All fields are optional except the eye photo.</CardDescription>
-      </CardHeader>
-      <CardContent className="px-5 pt-6 sm:px-6">
-        <TooltipProvider>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              
-              <SectionHeader title="Patient Demographics" icon={<User className="h-6 w-6 text-primary" />} />
+  const sections: FormSection[] = [
+    { id: PHOTO_SECTION, title: 'Eye photo', content: (
+      <div className="space-y-6">
+              <FormItem>
+                <FormLabel>Upload Eye Image(s) (At least 1 required, up to {MAX_IMAGES})</FormLabel>
+                <FormControl>
+                  <div className="flex items-center justify-center w-full">
+                      <label 
+                        htmlFor="dropzone-file" 
+                        className={`flex flex-col items-center justify-center w-full h-48 border border-dashed rounded-md cursor-pointer transition-colors duration-150
+                                    ${isDraggingOver ? 'border-primary bg-accent' : 'border-input bg-muted/60 hover:bg-muted'}
+                                    ${uploadedImages.length >= MAX_IMAGES ? 'opacity-50 cursor-not-allowed' : ''}`}
+                        onDragEnter={uploadedImages.length < MAX_IMAGES ? handleDragEnter : undefined} 
+                        onDragLeave={uploadedImages.length < MAX_IMAGES ? handleDragLeave : undefined} 
+                        onDragOver={uploadedImages.length < MAX_IMAGES ? handleDragOver : undefined} 
+                        onDrop={uploadedImages.length < MAX_IMAGES ? handleDrop : undefined}
+                      >
+                          <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                              <UploadCloud className="w-7 h-7 mb-3 text-muted-foreground" aria-hidden="true" />
+                              <p className="mb-2 text-sm text-muted-foreground">
+                                {uploadedImages.length >= MAX_IMAGES 
+                                  ? `Maximum ${MAX_IMAGES} images uploaded`
+                                  : <><span className="font-semibold">Click to upload</span> or drag and drop</>
+                                }
+                              </p>
+                              <p className="text-xs text-muted-foreground">JPEG, PNG, GIF, WEBP (MAX. 5MB each)</p>
+                              <p className="text-xs text-muted-foreground">Uploaded: {uploadedImages.length}/{MAX_IMAGES}</p>
+                          </div>
+                          <Input id="dropzone-file" type="file" className="hidden" accept="image/*" multiple onChange={handleImageInputChange} ref={fileInputRef} disabled={uploadedImages.length >= MAX_IMAGES} />
+                      </label>
+                  </div>
+                </FormControl>
+                <FormDescription>Capture clear photos of the anterior eye. Ensure good lighting. Select one image as primary for AI analysis.</FormDescription>
+                {imageError && <FormMessage className="text-destructive flex items-center gap-1"><AlertCircle size={16}/> {imageError}</FormMessage>}
+              </FormItem>
+
+              {uploadedImages.length > 0 && (
+                <div className="mt-4 rounded-md border p-4">
+                  <h4 className="text-sm font-medium mb-3 flex items-center gap-2"><ImageIcon size={16} />Uploaded Images:</h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                    {uploadedImages.map((image) => (
+                      <div key={image.id} className={`relative border-2 p-2 rounded-md ${primaryImageId === image.id ? 'border-primary' : 'border-border'}`}>
+                        <Image src={image.preview} alt={`Eye image preview ${image.file.name}`} width={150} height={150} className="rounded-md object-contain w-full h-32" />
+                        <div className="mt-2 flex flex-col space-y-1.5">
+                           <Button 
+                            type="button" 
+                            variant={primaryImageId === image.id ? "default" : "outline"} 
+                            size="sm"
+                            onClick={() => handleSetPrimaryImage(image.id)}
+                            disabled={primaryImageId === image.id}
+                            className="w-full text-xs"
+                          >
+                            <Star className={`mr-1.5 h-3.5 w-3.5 ${primaryImageId === image.id ? 'fill-current' : ''}`} />
+                            {primaryImageId === image.id ? "Primary" : "Set as Primary"}
+                          </Button>
+                          <Button 
+                            type="button" 
+                            variant="destructive" 
+                            size="sm" 
+                            onClick={() => handleRemoveImage(image.id)}
+                            className="w-full text-xs"
+                          >
+                            <Trash2 className="mr-1.5 h-3.5 w-3.5" /> Remove
+                          </Button>
+                        </div>
+                         {primaryImageId === image.id && (
+                            <div className="absolute top-1 right-1 bg-primary text-primary-foreground text-xs px-1.5 py-0.5 rounded-full flex items-center gap-1">
+                                <Star className="h-3 w-3 fill-current" /> Primary
+                            </div>
+                        )}
+                        <p className="text-xs text-muted-foreground mt-1 truncate" title={image.file.name}>{image.file.name}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+      </div>
+    ) },
+    { id: 'demographics', title: 'Patient demographics', content: (
+      <div className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
                 <FormField
                   control={form.control}
@@ -391,8 +478,10 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
                   </FormItem>
                 )}
               />
-
-              <SectionHeader title="Clinical History" icon={<History className="h-6 w-6 text-primary" />} />
+      </div>
+    ) },
+    { id: 'history', title: 'Clinical history', content: (
+      <div className="space-y-6">
               <FormField
                 control={form.control}
                 name="chiefComplaint"
@@ -415,8 +504,10 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
                   </FormItem>
                 )}
               />
-
-              <SectionHeader title="Ocular History" icon={<Eye className="h-6 w-6 text-primary" />} />
+      </div>
+    ) },
+    { id: 'ocular', title: 'Ocular history', content: (
+      <div className="space-y-6">
               <FormField
                 control={form.control}
                 name="ocularHistoryGeneral"
@@ -494,18 +585,26 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
                   )}
                 />
               </div>
-              
-              <SectionHeader title="Medical History" icon={<HeartPulse className="h-6 w-6 text-primary" />} />
+      </div>
+    ) },
+    { id: 'medical', title: 'Medical history', content: (
+      <div className="space-y-6">
               <FormField control={form.control} name="pastMedicalHistory" render={({ field }) => (<FormItem><FormLabel>Past Medical History</FormLabel><FormControl><Textarea placeholder="e.g., Hypertension, Diabetes, Asthma" {...field} rows={3} /></FormControl><FormMessage /></FormItem>)} />
               <FormField control={form.control} name="familyMedicalHistory" render={({ field }) => (<FormItem><FormLabel>Family Medical History</FormLabel><FormControl><Textarea placeholder="e.g., Mother with glaucoma, Father with AMD" {...field} rows={2} /></FormControl><FormMessage /></FormItem>)} />
-              
-              <SectionHeader title="Personal & Social History" icon={<Users2 className="h-6 w-6 text-primary" />} />
+      </div>
+    ) },
+    { id: 'social', title: 'Personal & social history', content: (
+      <div className="space-y-6">
               <FormField control={form.control} name="personalAndSocialHistory" render={({ field }) => (<FormItem><FormLabel>Personal and Social History</FormLabel><FormControl><Textarea placeholder="e.g., Smoking, alcohol use, occupation, living situation" {...field} rows={2} /></FormControl><FormMessage /></FormItem>)} />
-
-              <SectionHeader title="Review of Systems" icon={<ShieldQuestion className="h-6 w-6 text-primary" />} />
+      </div>
+    ) },
+    { id: 'ros', title: 'Review of systems', content: (
+      <div className="space-y-6">
               <FormField control={form.control} name="reviewOfSystems" render={({ field }) => (<FormItem><FormLabel>Review of Systems (Briefly, any other relevant symptoms)</FormLabel><FormControl><Textarea placeholder="e.g., Fever, weight loss, joint pain, rashes" {...field} rows={2} /></FormControl><FormMessage /></FormItem>)} />
-
-              <SectionHeader title="Physical Examination" icon={<Activity className="h-6 w-6 text-primary" />} description="Record findings for each eye or if not tested"/>
+      </div>
+    ) },
+    { id: 'exam', title: 'Physical examination', description: 'Record findings for each eye, or note if not tested.', content: (
+      <div className="space-y-6">
               <div className="grid md:grid-cols-2 gap-x-8 gap-y-6">
                 <div className="space-y-4 p-4 border rounded-md bg-muted/20">
                   <h4 className="text-md font-semibold text-foreground mb-3 border-b pb-2">Right Eye (OD)</h4>
@@ -608,82 +707,49 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
                   <FormField control={form.control} name="grossExaminationOS" render={({ field }) => (<FormItem><FormLabel>Gross Examination</FormLabel><FormControl><Textarea placeholder="e.g., Lids normal, Conjunctiva clear, Cornea transparent" {...field} rows={3} /></FormControl><FormMessage /></FormItem>)} />
                 </div>
               </div>
+      </div>
+    ) },
+  ];
 
-              <SectionHeader title="Anterior Eye Image(s)" icon={<ImageIcon className="h-6 w-6 text-primary" />} />
-              <FormItem>
-                <FormLabel>Upload Eye Image(s) (At least 1 required, up to {MAX_IMAGES})</FormLabel>
-                <FormControl>
-                  <div className="flex items-center justify-center w-full">
-                      <label 
-                        htmlFor="dropzone-file" 
-                        className={`flex flex-col items-center justify-center w-full h-48 border border-dashed rounded-md cursor-pointer transition-colors duration-150
-                                    ${isDraggingOver ? 'border-primary bg-accent' : 'border-input bg-muted/60 hover:bg-muted'}
-                                    ${uploadedImages.length >= MAX_IMAGES ? 'opacity-50 cursor-not-allowed' : ''}`}
-                        onDragEnter={uploadedImages.length < MAX_IMAGES ? handleDragEnter : undefined} 
-                        onDragLeave={uploadedImages.length < MAX_IMAGES ? handleDragLeave : undefined} 
-                        onDragOver={uploadedImages.length < MAX_IMAGES ? handleDragOver : undefined} 
-                        onDrop={uploadedImages.length < MAX_IMAGES ? handleDrop : undefined}
-                      >
-                          <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                              <UploadCloud className="w-7 h-7 mb-3 text-muted-foreground" aria-hidden="true" />
-                              <p className="mb-2 text-sm text-muted-foreground">
-                                {uploadedImages.length >= MAX_IMAGES 
-                                  ? `Maximum ${MAX_IMAGES} images uploaded`
-                                  : <><span className="font-semibold">Click to upload</span> or drag and drop</>
-                                }
-                              </p>
-                              <p className="text-xs text-muted-foreground">JPEG, PNG, GIF, WEBP (MAX. 5MB each)</p>
-                              <p className="text-xs text-muted-foreground">Uploaded: {uploadedImages.length}/{MAX_IMAGES}</p>
-                          </div>
-                          <Input id="dropzone-file" type="file" className="hidden" accept="image/*" multiple onChange={handleImageInputChange} ref={fileInputRef} disabled={uploadedImages.length >= MAX_IMAGES} />
-                      </label>
-                  </div>
-                </FormControl>
-                <FormDescription>Capture clear photos of the anterior eye. Ensure good lighting. Select one image as primary for AI analysis.</FormDescription>
-                {imageError && <FormMessage className="text-destructive flex items-center gap-1"><AlertCircle size={16}/> {imageError}</FormMessage>}
-              </FormItem>
-
-              {uploadedImages.length > 0 && (
-                <div className="mt-4 rounded-md border p-4">
-                  <h4 className="text-sm font-medium mb-3 flex items-center gap-2"><ImageIcon size={16} />Uploaded Images:</h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                    {uploadedImages.map((image) => (
-                      <div key={image.id} className={`relative border-2 p-2 rounded-md ${primaryImageId === image.id ? 'border-primary' : 'border-border'}`}>
-                        <Image src={image.preview} alt={`Eye image preview ${image.file.name}`} width={150} height={150} className="rounded-md object-contain w-full h-32" />
-                        <div className="mt-2 flex flex-col space-y-1.5">
-                           <Button 
-                            type="button" 
-                            variant={primaryImageId === image.id ? "default" : "outline"} 
-                            size="sm"
-                            onClick={() => handleSetPrimaryImage(image.id)}
-                            disabled={primaryImageId === image.id}
-                            className="w-full text-xs"
-                          >
-                            <Star className={`mr-1.5 h-3.5 w-3.5 ${primaryImageId === image.id ? 'fill-current' : ''}`} />
-                            {primaryImageId === image.id ? "Primary" : "Set as Primary"}
-                          </Button>
-                          <Button 
-                            type="button" 
-                            variant="destructive" 
-                            size="sm" 
-                            onClick={() => handleRemoveImage(image.id)}
-                            className="w-full text-xs"
-                          >
-                            <Trash2 className="mr-1.5 h-3.5 w-3.5" /> Remove
-                          </Button>
-                        </div>
-                         {primaryImageId === image.id && (
-                            <div className="absolute top-1 right-1 bg-primary text-primary-foreground text-xs px-1.5 py-0.5 rounded-full flex items-center gap-1">
-                                <Star className="h-3 w-3 fill-current" /> Primary
-                            </div>
-                        )}
-                        <p className="text-xs text-muted-foreground mt-1 truncate" title={image.file.name}>{image.file.name}</p>
-                      </div>
+  return (
+    <Card className="w-full min-w-0 rounded-none border-foreground/80 shadow-none">
+      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-4 space-y-0 border-b border-foreground/15 px-5 py-4 sm:px-6">
+        <div>
+          <CardTitle className="text-lg font-semibold">Patient record</CardTitle>
+          <CardDescription>All fields are optional except the eye photo.</CardDescription>
+        </div>
+        <div className="flex items-center gap-2">
+          <Switch id={`${generatedId}-tabbed`} checked={isTabbed} onCheckedChange={setIsTabbed} />
+          <Label htmlFor={`${generatedId}-tabbed`} className="text-sm font-normal">Tabs</Label>
+        </div>
+      </CardHeader>
+      <CardContent className="px-5 pt-6 sm:px-6">
+        <TooltipProvider>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="space-y-6">
+              {isTabbed ? (
+                <Tabs value={activeSection} onValueChange={setActiveSection}>
+                  <TabsList className="h-auto w-full flex-wrap justify-start rounded-sm">
+                    {sections.map(s => (
+                      <TabsTrigger key={s.id} value={s.id} className="rounded-sm">{s.title}</TabsTrigger>
                     ))}
+                  </TabsList>
+                  {sections.map(s => (
+                    <TabsContent key={s.id} value={s.id} forceMount className="mt-6 data-[state=inactive]:hidden">
+                      {s.description && <p className="mb-4 text-sm text-muted-foreground">{s.description}</p>}
+                      {s.content}
+                    </TabsContent>
+                  ))}
+                </Tabs>
+              ) : (
+                sections.map(s => (
+                  <div key={s.id} className="pt-4 first:pt-0">
+                    <SectionHeader title={s.title} description={s.description} />
+                    {s.content}
                   </div>
-                </div>
+                ))
               )}
-              
+
               <Button type="submit" size="lg" className="mt-2 w-full sm:w-auto" disabled={isProcessing}>
                 {isProcessing ? "Running triage…" : "Run triage"}
               </Button>
@@ -694,7 +760,3 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
     </Card>
   );
 }
-
-    
-
-    
