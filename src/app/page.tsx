@@ -165,7 +165,7 @@ export default function HomePage() {
           <div className="mt-8">
             <Button asChild size="lg" variant="go" className="h-12 px-6">
               <Link href="/dashboard">
-                I understand — start a triage <ArrowRight aria-hidden="true" />
+                I understand, start a triage <ArrowRight aria-hidden="true" />
               </Link>
             </Button>
           </div>
