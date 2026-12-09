@@ -15,6 +15,7 @@ import Image from 'next/image';
 import { performEyeAnalysis } from '@/app/dashboard/actions';
 import type { AnalyzeEyeImageOutput, AnalyzeEyeImageInput } from '@/ai/flows/analyze-eye-image';
 import { useToast } from '@/hooks/use-toast';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -110,6 +111,7 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const [isTabbed, setIsTabbed] = useState(true);
   const [activeSection, setActiveSection] = useState(PHOTO_SECTION);
+  const isMobile = useIsMobile();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   const generatedId = useId();
@@ -728,14 +730,25 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="space-y-6">
               {isTabbed ? (
-                <Tabs value={activeSection} onValueChange={setActiveSection}>
-                  <TabsList className="h-auto w-full flex-wrap justify-start rounded-sm">
+                <Tabs
+                  value={activeSection}
+                  onValueChange={setActiveSection}
+                  orientation={isMobile ? 'horizontal' : 'vertical'}
+                  className="md:grid md:grid-cols-[12rem_minmax(0,1fr)] md:items-start md:gap-6"
+                >
+                  <TabsList className="-mx-5 flex h-auto w-auto justify-start overflow-x-auto rounded-none px-5 sm:-mx-6 sm:px-6 md:sticky md:top-20 md:mx-0 md:flex-col md:items-stretch md:overflow-visible md:rounded-sm md:px-1">
                     {sections.map(s => (
-                      <TabsTrigger key={s.id} value={s.id} className="rounded-sm">{s.title}</TabsTrigger>
+                      <TabsTrigger
+                        key={s.id}
+                        value={s.id}
+                        className="shrink-0 rounded-sm md:justify-start md:whitespace-normal md:py-2 md:text-left"
+                      >
+                        {s.title}
+                      </TabsTrigger>
                     ))}
                   </TabsList>
                   {sections.map(s => (
-                    <TabsContent key={s.id} value={s.id} forceMount className="mt-6 data-[state=inactive]:hidden">
+                    <TabsContent key={s.id} value={s.id} forceMount className="mt-6 data-[state=inactive]:hidden md:mt-0">
                       {s.description && <p className="mb-4 text-sm text-muted-foreground">{s.description}</p>}
                       {s.content}
                     </TabsContent>
