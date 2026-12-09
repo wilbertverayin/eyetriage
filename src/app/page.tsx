@@ -147,7 +147,7 @@ export default function HomePage() {
           </article>
 
           <div className="mt-8">
-            <Button asChild size="lg" className="h-12 px-6">
+            <Button asChild size="lg" variant="go" className="h-12 px-6">
               <Link href="/dashboard">
                 I understand — start a triage <ArrowRight aria-hidden="true" />
               </Link>
@@ -190,7 +190,7 @@ export default function HomePage() {
                 </Label>
                 <Input type="email" id="suggestion-email" name="email" placeholder="you@example.com" />
               </div>
-              <Button type="submit" disabled={isSendingFeedback}>
+              <Button type="submit" variant="go" disabled={isSendingFeedback}>
                 {isSendingFeedback ? 'Sending…' : 'Send feedback'}
               </Button>
             </form>

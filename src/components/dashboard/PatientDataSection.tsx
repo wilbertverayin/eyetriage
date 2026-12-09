@@ -112,6 +112,7 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
   const [isTabbed, setIsTabbed] = useState(true);
   const [activeSection, setActiveSection] = useState(PHOTO_SECTION);
   const isMobile = useIsMobile();
+  const hasPhoto = uploadedImages.length > 0;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   const generatedId = useId();
@@ -763,9 +764,23 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
                 ))
               )}
 
-              <Button type="submit" size="lg" className="mt-2 w-full sm:w-auto" disabled={isProcessing}>
-                {isProcessing ? "Running triage…" : "Run triage"}
-              </Button>
+              <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+                <Button
+                  type="submit"
+                  size="lg"
+                  variant={hasPhoto ? 'go' : 'destructive'}
+                  className="w-full disabled:opacity-100 sm:w-auto"
+                  disabled={isProcessing || !hasPhoto}
+                  aria-describedby={hasPhoto ? undefined : `${generatedId}-needs-photo`}
+                >
+                  {isProcessing ? "Running triage…" : "Run triage"}
+                </Button>
+                {!hasPhoto && (
+                  <p id={`${generatedId}-needs-photo`} className="text-sm text-muted-foreground">
+                    Add an eye photo to run the triage.
+                  </p>
+                )}
+              </div>
             </form>
           </Form>
         </TooltipProvider>
