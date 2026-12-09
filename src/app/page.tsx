@@ -41,6 +41,21 @@ const warnings = [
   'Do not enter names, full addresses or anything else that identifies the patient.',
 ];
 
+const structuredData = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'EyeTriage',
+  url: 'https://eyetriage.visibleclinic.com/',
+  description:
+    'Free eye triage and referral decision support for health workers in the Philippines. Suggests urgent referral, referral within a week, or local management.',
+  applicationCategory: 'MedicalApplication',
+  operatingSystem: 'Any',
+  inLanguage: 'en-PH',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'PHP' },
+  audience: { '@type': 'Audience', audienceType: 'Health professionals', geographicArea: { '@type': 'Country', name: 'Philippines' } },
+});
+
 export default function HomePage() {
   const { toast } = useToast();
   const [isSendingFeedback, setIsSendingFeedback] = React.useState(false);
@@ -65,6 +80,7 @@ export default function HomePage() {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
       {/* Opening: acuity-chart headline */}
       <section id="about" className="scroll-mt-20">
         <div className="mx-auto max-w-6xl px-4 pb-12 pt-10 sm:px-6 md:pt-14 lg:pb-16">

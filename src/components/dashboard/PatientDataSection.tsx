@@ -87,6 +87,22 @@ interface UploadedImage {
 }
 
 const MAX_IMAGES = 3;
+const MAX_FILE_BYTES = 20 * 1024 * 1024;
+const MAX_PHOTO_EDGE = 1600;
+
+// The photo travels as base64 in the server action body, and Vercel rejects bodies over 4.5 MB.
+async function toCompressedDataUri(file: File): Promise<string> {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, MAX_PHOTO_EDGE / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Canvas is not available.');
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  return canvas.toDataURL('image/jpeg', 0.85);
+}
 
 interface FormSection {
   id: string;
@@ -174,20 +190,19 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
         setImageError(`File "${file.name}" is not a valid image type. Please upload JPEG, PNG, GIF, or WEBP.`);
         continue;
       }
-      if (file.size > 5 * 1024 * 1024) { // 5MB limit
-         setImageError(`File "${file.name}" is too large. Maximum size is 5MB.`);
+      if (file.size > MAX_FILE_BYTES) {
+         setImageError(`File "${file.name}" is too large. Maximum size is 20MB.`);
          continue;
       }
 
-      const reader = new FileReader();
-      reader.onloadend = () => {
+      toCompressedDataUri(file).then((dataUri) => {
         const newImage: UploadedImage = {
-          id: `${file.name}-${file.lastModified}-${Math.random().toString(36).substring(2,9)}`, 
-          preview: reader.result as string,
-          dataUri: reader.result as string,
+          id: `${file.name}-${file.lastModified}-${Math.random().toString(36).substring(2,9)}`,
+          preview: dataUri,
+          dataUri,
           file: file,
         };
-        
+
         setUploadedImages(prev => {
           const updated = [...prev, newImage].slice(0, MAX_IMAGES);
           if (updated.length > 0 && !primaryImageId) {
@@ -199,8 +214,9 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
           }
           return updated;
         });
-      };
-      reader.readAsDataURL(file);
+      }).catch(() => {
+        setImageError(`Could not read "${file.name}". Try a JPEG or PNG photo.`);
+      });
       currentImageCount++;
     }
   };
@@ -294,7 +310,12 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
       grossExaminationOS: data.grossExaminationOS,
     };
 
-    const result = await performEyeAnalysis(analysisInput);
+    let result: AnalyzeEyeImageOutput | { error: string };
+    try {
+      result = await performEyeAnalysis(analysisInput);
+    } catch {
+      result = { error: 'The server did not respond. Check your connection and try again.' };
+    }
     onTriageResult(result);
     setIsProcessing(false);
 
@@ -377,7 +398,7 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
                                   : <><span className="font-semibold">Click to upload</span> or drag and drop</>
                                 }
                               </p>
-                              <p className="text-xs text-muted-foreground">JPEG, PNG, GIF, WEBP (MAX. 5MB each)</p>
+                              <p className="text-xs text-muted-foreground">JPEG, PNG, GIF, WEBP (MAX. 20MB each)</p>
                               <p className="text-xs text-muted-foreground">Uploaded: {uploadedImages.length}/{MAX_IMAGES}</p>
                           </div>
                           <Input id="dropzone-file" type="file" className="hidden" accept="image/*" multiple onChange={handleImageInputChange} ref={fileInputRef} disabled={uploadedImages.length >= MAX_IMAGES} />
