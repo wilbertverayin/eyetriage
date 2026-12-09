@@ -10,7 +10,7 @@ import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, For
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { UploadCloud, Image as ImageIcon, AlertCircle, Trash2, Star } from 'lucide-react';
+import { UploadCloud, AlertCircle, Trash2, Star } from 'lucide-react';
 import Image from 'next/image';
 import { performEyeAnalysis } from '@/app/dashboard/actions';
 import type { AnalyzeEyeImageOutput, AnalyzeEyeImageInput } from '@/ai/flows/analyze-eye-image';
@@ -318,12 +318,6 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
     }
     onTriageResult(result);
     setIsProcessing(false);
-
-    if ('error' in result && result.error) {
-      toast({ title: "Triage Error", description: result.error, variant: "destructive" });
-    } else {
-      toast({ title: "AI Triage Complete", description: "AI analysis has finished successfully." });
-    }
   };
   
   const onInvalid: SubmitErrorHandler<PatientFormValues> = (errors) => {
@@ -410,44 +404,39 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
               </FormItem>
 
               {uploadedImages.length > 0 && (
-                <div className="mt-4 rounded-md border p-4">
-                  <h4 className="text-sm font-medium mb-3 flex items-center gap-2"><ImageIcon size={16} />Uploaded Images:</h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                    {uploadedImages.map((image) => (
-                      <div key={image.id} className={`relative border-2 p-2 rounded-md ${primaryImageId === image.id ? 'border-primary' : 'border-border'}`}>
-                        <Image src={image.preview} alt={`Eye image preview ${image.file.name}`} width={150} height={150} className="rounded-md object-contain w-full h-32" />
-                        <div className="mt-2 flex flex-col space-y-1.5">
-                           <Button 
-                            type="button" 
-                            variant={primaryImageId === image.id ? "default" : "outline"} 
-                            size="sm"
-                            onClick={() => handleSetPrimaryImage(image.id)}
-                            disabled={primaryImageId === image.id}
-                            className="w-full text-xs"
-                          >
-                            <Star className={`mr-1.5 h-3.5 w-3.5 ${primaryImageId === image.id ? 'fill-current' : ''}`} />
-                            {primaryImageId === image.id ? "Primary" : "Set as Primary"}
-                          </Button>
-                          <Button 
-                            type="button" 
-                            variant="destructive" 
-                            size="sm" 
-                            onClick={() => handleRemoveImage(image.id)}
-                            className="w-full text-xs"
-                          >
-                            <Trash2 className="mr-1.5 h-3.5 w-3.5" /> Remove
-                          </Button>
+                <ul className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
+                  {uploadedImages.map((image) => {
+                    const isPrimary = primaryImageId === image.id;
+                    return (
+                      <li key={image.id} className={`relative border ${isPrimary ? 'border-foreground/80' : 'border-foreground/15'}`}>
+                        <Image src={image.preview} alt={`Eye photo ${image.file.name}`} width={240} height={240} className="aspect-square w-full bg-muted object-cover" />
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveImage(image.id)}
+                          aria-label={`Remove ${image.file.name}`}
+                          className="absolute right-1.5 top-1.5 inline-flex h-9 w-9 items-center justify-center rounded-sm border border-foreground/15 bg-background/90 text-destructive transition-colors duration-150 hover:bg-background"
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                        <div className="flex h-10 items-center border-t border-foreground/15 px-2">
+                          {isPrimary ? (
+                            <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-medium">
+                              <Star className="h-3.5 w-3.5 fill-current" aria-hidden="true" /> Primary
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleSetPrimaryImage(image.id)}
+                              className="h-10 whitespace-nowrap text-xs font-medium underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground"
+                            >
+                              Set as primary
+                            </button>
+                          )}
                         </div>
-                         {primaryImageId === image.id && (
-                            <div className="absolute top-1 right-1 bg-primary text-primary-foreground text-xs px-1.5 py-0.5 rounded-full flex items-center gap-1">
-                                <Star className="h-3 w-3 fill-current" /> Primary
-                            </div>
-                        )}
-                        <p className="text-xs text-muted-foreground mt-1 truncate" title={image.file.name}>{image.file.name}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                      </li>
+                    );
+                  })}
+                </ul>
               )}
       </div>
     ) },
