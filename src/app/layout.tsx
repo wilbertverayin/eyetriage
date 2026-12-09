@@ -1,24 +1,43 @@
 
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { ThemeProvider } from "@/components/theme-provider";
 
+const title = 'EyeTriage: Eye Triage and Referral Support for Health Workers';
 const description =
-  'AI-assisted eye triage and referral decision support for health professionals in rural and underserved communities in the Philippines.';
+  'Free AI eye triage support for nurses, midwives and doctors in the Philippines. Add an eye photo and findings, get a referral level with the reasoning.';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://eyetriage.visibleclinic.com'),
-  title: 'EyeTriage: AI-Powered Support for Smarter Referrals',
+  title: { default: title, template: '%s · EyeTriage' },
   description,
+  applicationName: 'EyeTriage',
+  category: 'medical',
+  alternates: { canonical: '/' },
   openGraph: {
-    title: 'EyeTriage: AI-Powered Support for Smarter Referrals',
+    title,
     description,
+    url: '/',
     siteName: 'EyeTriage',
+    locale: 'en_PH',
     type: 'website',
   },
+  twitter: {
+    card: 'summary_large_image',
+    title,
+    description,
+  },
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f8f5f0' },
+    { media: '(prefers-color-scheme: dark)', color: '#16181d' },
+  ],
 };
 
 export default function RootLayout({

@@ -9,7 +9,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { sendFeedback } from '@/app/feedback-action';
-import TimeAxis from '@/components/triage/TimeAxis';
 
 // The headline is set like a visual acuity chart: each line smaller, with its notation.
 // Sizes are fractions of the headline's own width (container query units), so it never overflows.
@@ -42,6 +41,21 @@ const warnings = [
   'Do not enter names, full addresses or anything else that identifies the patient.',
 ];
 
+const structuredData = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: 'EyeTriage',
+  url: 'https://eyetriage.visibleclinic.com/',
+  description:
+    'Free eye triage and referral decision support for health workers in the Philippines. Suggests urgent referral, referral within a week, or local management.',
+  applicationCategory: 'MedicalApplication',
+  operatingSystem: 'Any',
+  inLanguage: 'en-PH',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'PHP' },
+  audience: { '@type': 'Audience', audienceType: 'Health professionals', geographicArea: { '@type': 'Country', name: 'Philippines' } },
+});
+
 export default function HomePage() {
   const { toast } = useToast();
   const [isSendingFeedback, setIsSendingFeedback] = React.useState(false);
@@ -66,10 +80,11 @@ export default function HomePage() {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
       {/* Opening: acuity-chart headline */}
       <section id="about" className="scroll-mt-20">
         <div className="mx-auto max-w-6xl px-4 pb-12 pt-10 sm:px-6 md:pt-14 lg:pb-16">
-          <div className="min-w-0 max-w-[36rem]">
+          <div className="min-w-0">
             <h1 className="font-wide font-extrabold uppercase leading-[0.98] text-foreground [container-type:inline-size]">
               {chartLines.map((line) => (
                 <span
@@ -96,16 +111,7 @@ export default function HomePage() {
               EyeTriage helps health workers in rural and underserved communities in the Philippines decide
               whether an eye complaint needs urgent referral, a consult this week, or care at the health unit.
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <Button
-                asChild
-                size="lg"
-                className="h-12 px-6 text-[0.9375rem]"
-              >
-                <Link href="/dashboard">
-                  Start a triage <ArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
+            <div className="mt-8">
               <Link
                 href="#how"
                 className="whitespace-nowrap text-sm font-medium text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors duration-150 hover:decoration-foreground"
@@ -116,21 +122,6 @@ export default function HomePage() {
             <p className="mt-6 font-mono text-xs text-muted-foreground">Built by Filipino doctors and developers. Free to use.</p>
           </div>
 
-        </div>
-      </section>
-
-      {/* Outcomes on a real time axis */}
-      <section className="scroll-mt-20">
-        <div className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 md:pb-20 md:pt-10">
-          <div className="mb-10 grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-end">
-            <h2 className="font-wide text-3xl font-extrabold uppercase leading-none tracking-[0.01em] sm:text-4xl">
-              When should the patient be seen?
-            </h2>
-            <p className="max-w-[30rem] leading-relaxed text-muted-foreground md:justify-self-end">
-              Every triage ends on one of three lines. The level tells you how soon, and where.
-            </p>
-          </div>
-          <TimeAxis />
         </div>
       </section>
 
@@ -172,7 +163,7 @@ export default function HomePage() {
           </article>
 
           <div className="mt-8">
-            <Button asChild size="lg" className="h-12 px-6">
+            <Button asChild size="lg" variant="go" className="h-12 px-6">
               <Link href="/dashboard">
                 I understand — start a triage <ArrowRight aria-hidden="true" />
               </Link>
@@ -215,7 +206,7 @@ export default function HomePage() {
                 </Label>
                 <Input type="email" id="suggestion-email" name="email" placeholder="you@example.com" />
               </div>
-              <Button type="submit" disabled={isSendingFeedback}>
+              <Button type="submit" variant="go" disabled={isSendingFeedback}>
                 {isSendingFeedback ? 'Sending…' : 'Send feedback'}
               </Button>
             </form>
