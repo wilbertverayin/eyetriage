@@ -1,11 +1,11 @@
 "use server";
 
 import { analyzeEyeImage, AnalyzeEyeImageInput, AnalyzeEyeImageOutput } from "@/ai/flows/analyze-eye-image";
-import { getApiKey } from "@/ai/gemini";
+import { hasAiApiKey } from "@/ai/gemini";
 
 export async function performEyeAnalysis(input: AnalyzeEyeImageInput): Promise<AnalyzeEyeImageOutput | { error: string }> {
-  if (!getApiKey()) {
-    console.error("GOOGLE_GENAI_API_KEY is not set; AI triage is unavailable.");
+  if (!hasAiApiKey()) {
+    console.error("Neither GOOGLE_GENAI_API_KEY nor GROQ_API_KEY is set; AI triage is unavailable.");
     return { error: "AI triage is not configured on the server. Please contact the EyeTriage team." };
   }
   try {
