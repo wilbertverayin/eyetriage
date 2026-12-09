@@ -47,21 +47,7 @@ export default function TriageDisplay({ result, isProcessing }: TriageDisplayPro
     );
   }
 
-  if (!result) {
-    return (
-      <Panel className="border-dashed">
-        <div className="p-5">
-          <p className="text-sm font-medium text-foreground">Triage result</p>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            The suggested level and its reasoning appear here after you run the triage.
-          </p>
-          <div className="mt-5">
-            <TimeAxis compact />
-          </div>
-        </div>
-      </Panel>
-    );
-  }
+  if (!result) return null;
 
   if ('error' in result) {
     return (

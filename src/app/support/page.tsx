@@ -1,7 +1,14 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ExternalLink } from 'lucide-react';
+import type { Metadata } from 'next';
 import { Button } from '@/components/ui/button';
+
+export const metadata: Metadata = {
+  title: 'Support',
+  description: 'Donate via GCash or Ko-fi to keep EyeTriage free for health workers in the Philippines.',
+  alternates: { canonical: '/support' },
+};
 
 export default function SupportPage() {
   return (
