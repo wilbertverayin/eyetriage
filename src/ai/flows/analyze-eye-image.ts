@@ -13,6 +13,7 @@
 
 import {z} from 'zod';
 import {generateJson, imagePartFromDataUri} from '@/ai/gemini';
+import {evaluateRedFlags, higherUrgency, type TriageUrgency} from '@/lib/triage-rules';
 
 const AnalyzeEyeImageInputSchema = z.object({
   photoDataUri: z
@@ -21,6 +22,10 @@ const AnalyzeEyeImageInputSchema = z.object({
       "A photo of the anterior eye, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
   
+  consent: z
+    .literal(true)
+    .describe('The person confirmed the patient agreed to send this photo for AI review.'),
+
   // Patient Demographics
   patientLocation: z.string().optional().describe("Patient's general location (e.g., city, province)."),
   sex: z.enum(['Male', 'Female']).optional().describe("Patient's sex."),
@@ -70,30 +75,38 @@ const AnalyzeEyeImageInputSchema = z.object({
 
 export type AnalyzeEyeImageInput = z.infer<typeof AnalyzeEyeImageInputSchema>;
 
-const AnalyzeEyeImageOutputSchema = z.object({
-  triageUrgency:
-    z.enum(['Urgent', 'Refer Within Week', 'Manage Locally'])
-      .describe('The suggested triage urgency level based on the image analysis.'),
-  reason: z.string().describe('The overall reasoning behind the triage urgency level and key findings.'),
-  possibleDiagnoses: z.array(z.string()).describe("A list of potential differential diagnoses based on the provided information. Provide at least 2-3 possibilities if applicable."),
-  treatmentSuggestions: z.array(z.string()).describe("General suggestions for initial management or treatment approaches if 'Manage Locally' is chosen, or supportive care pending referral. Provide 2-3 suggestions."),
-  referralTimingDetails: z.string().describe("Specific guidance on the urgency and timeframe for referral (e.g., 'Immediate referral to ER', 'Refer to ophthalmologist within 24-48 hours', 'Routine ophthalmology follow-up in 1-2 weeks'), complementing the overall triage category.")
+// What the AI returns. It reviews the photo and writes the summary; it can raise the
+// level the red-flag rules set, never lower it.
+const AiReviewSchema = z.object({
+  imageIsEye: z.boolean(),
+  suggestedUrgency: z.enum(['Urgent', 'Refer Within Week', 'Manage Locally']),
+  summary: z.string(),
 });
 
-export type AnalyzeEyeImageOutput = z.infer<typeof AnalyzeEyeImageOutputSchema>;
+type AiReview = z.infer<typeof AiReviewSchema>;
 
-// JSON schema sent to Gemini; mirrors AnalyzeEyeImageOutputSchema.
-const OUTPUT_JSON_SCHEMA = {
+// JSON schema sent to the model; mirrors AiReviewSchema.
+const AI_REVIEW_JSON_SCHEMA = {
   type: 'object',
   properties: {
-    triageUrgency: {type: 'string', enum: ['Urgent', 'Refer Within Week', 'Manage Locally']},
-    reason: {type: 'string'},
-    possibleDiagnoses: {type: 'array', items: {type: 'string'}},
-    treatmentSuggestions: {type: 'array', items: {type: 'string'}},
-    referralTimingDetails: {type: 'string'},
+    imageIsEye: {type: 'boolean'},
+    suggestedUrgency: {type: 'string', enum: ['Urgent', 'Refer Within Week', 'Manage Locally']},
+    summary: {type: 'string'},
   },
-  required: ['triageUrgency', 'reason', 'possibleDiagnoses', 'treatmentSuggestions', 'referralTimingDetails'],
+  required: ['imageIsEye', 'suggestedUrgency', 'summary'],
 };
+
+export type ResultUrgency = TriageUrgency | 'Cannot Triage';
+
+export interface AnalyzeEyeImageOutput {
+  triageUrgency: ResultUrgency;
+  /** Plain-language summary written by the AI. */
+  reason: string;
+  /** Red flags that set or raised the level, most serious first. */
+  ruleFlags: string[];
+  /** Who set the level: the red-flag rules, or the AI photo review raising it. */
+  levelSource: 'rules' | 'ai' | 'none';
+}
 
 const yesNo = (v?: boolean) => (v === undefined ? undefined : v ? 'Yes' : 'No');
 
@@ -124,14 +137,12 @@ function eyeExam(input: AnalyzeEyeImageInput, eye: 'OD' | 'OS'): string {
 function buildPrompt(input: AnalyzeEyeImageInput): string {
   return `You are an expert ophthalmologist specializing in triaging eye conditions based on anterior eye images and comprehensive clinical data.
 
-You will use the attached image and the following patient information to:
-1. Determine the appropriate triage urgency level: Urgent, Refer Within Week, or Manage Locally.
-2. List 2-3 possible differential diagnoses.
-3. Suggest 2-3 general treatment or management approaches.
-4. Provide specific details on the timing for referral.
-5. Explain the overall reasoning for your decisions, highlighting key findings from all provided data.
+Look at the attached image and the patient information below, then:
+1. Say whether the image is a photo of a human eye (imageIsEye). Set it to false for anything else, such as a QR code, a document, an object or a face too far away to see the eye.
+2. Suggest a triage level (suggestedUrgency): Urgent, Refer Within Week, or Manage Locally. When unsure, pick the more urgent level.
+3. Write a short plain-language summary (summary, at most 5 sentences): what you see in the photo, how it fits the history, and why the level fits. Do not name a single diagnosis as certain and do not prescribe medicines.
 
-If the image is not a photo of a human eye or is too poor to assess, say so in the reasoning and base the triage only on the clinical data.
+If imageIsEye is false, say so in the summary and do not describe eye findings.
 
 Patient Information:
 ${lines([
@@ -163,21 +174,40 @@ ${eyeExam(input, 'OD')}
 Left Eye (OS):
 ${eyeExam(input, 'OS')}
 
-Based on all available information (image, history, and physical exam), provide a comprehensive analysis as JSON matching the response schema.
-Ensure each list (diagnoses, treatments) has at least 2-3 distinct items if clinically appropriate.
+Reply as JSON matching the response schema.
 History items that are absent were not provided; do not assume they are "No".`;
 }
 
 export async function analyzeEyeImage(input: AnalyzeEyeImageInput): Promise<AnalyzeEyeImageOutput> {
   const parsedInput = AnalyzeEyeImageInputSchema.parse(input);
+  const rules = evaluateRedFlags(parsedInput);
   const raw = await generateJson<unknown>(
     [imagePartFromDataUri(parsedInput.photoDataUri), {type: 'text', text: buildPrompt(parsedInput)}],
-    OUTPUT_JSON_SCHEMA
+    AI_REVIEW_JSON_SCHEMA
   );
-  const result = AnalyzeEyeImageOutputSchema.safeParse(raw);
-  if (!result.success) {
-    console.error('AI triage output failed validation:', result.error.issues);
+  const parsed = AiReviewSchema.safeParse(raw);
+  if (!parsed.success) {
+    console.error('AI review output failed validation:', parsed.error.issues);
     throw new Error('AI model did not return the expected output structure.');
   }
-  return result.data;
+  return combine(rules, parsed.data);
+}
+
+function combine(rules: ReturnType<typeof evaluateRedFlags>, ai: AiReview): AnalyzeEyeImageOutput {
+  const ruleFlags = [...rules.urgentFlags, ...rules.weekFlags];
+  if (!ai.imageIsEye) {
+    // The photo cannot be used. History red flags still set a level; without them there is nothing to go on.
+    if (rules.level === 'Manage Locally') {
+      return {triageUrgency: 'Cannot Triage', reason: ai.summary, ruleFlags, levelSource: 'none'};
+    }
+    return {
+      triageUrgency: rules.level,
+      reason: `The photo does not show an eye, so this level comes from the history and exam only. ${ai.summary}`,
+      ruleFlags,
+      levelSource: 'rules',
+    };
+  }
+  const level = higherUrgency(rules.level, ai.suggestedUrgency);
+  const levelSource = level === rules.level ? 'rules' : 'ai';
+  return {triageUrgency: level, reason: ai.summary, ruleFlags, levelSource};
 }

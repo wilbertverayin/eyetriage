@@ -1,5 +1,5 @@
 import type { AnalyzeEyeImageOutput } from '@/ai/flows/analyze-eye-image';
-import { AlertTriangle, CalendarClock, CheckCircle2, AlertCircle } from 'lucide-react';
+import { AlertTriangle, CalendarClock, CheckCircle2, AlertCircle, ImageOff } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import TimeAxis, { type TriageLevel } from '@/components/triage/TimeAxis';
 
@@ -16,6 +16,8 @@ const levelStyle = (urgency: AnalyzeEyeImageOutput['triageUrgency'] | undefined)
       return { Icon: CalendarClock, level: 'soon' as TriageLevel, label: 'Refer within a week', text: 'text-triage-soon-ink' };
     case 'Manage Locally':
       return { Icon: CheckCircle2, level: 'local' as TriageLevel, label: 'Manage locally', text: 'text-triage-local' };
+    case 'Cannot Triage':
+      return { Icon: ImageOff, level: undefined, label: 'Cannot triage', text: 'text-foreground' };
     default:
       return { Icon: CheckCircle2, level: undefined, label: String(urgency ?? 'Result'), text: 'text-foreground' };
   }
@@ -64,6 +66,12 @@ export default function TriageDisplay({ result, isProcessing }: TriageDisplayPro
   }
 
   const { Icon, level, label, text } = levelStyle(result.triageUrgency);
+  const sourceNote =
+    result.levelSource === 'ai'
+      ? 'Level raised by the AI photo review above what the red-flag rules found.'
+      : result.levelSource === 'rules'
+        ? 'Level set by the red-flag rules from the history and exam.'
+        : 'The photo does not show an eye. Take a clear, close photo of the eye and run the triage again.';
 
   return (
     <Panel>
@@ -78,9 +86,20 @@ export default function TriageDisplay({ result, isProcessing }: TriageDisplayPro
             <TimeAxis compact highlight={level} />
           </div>
         )}
+        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{sourceNote}</p>
       </div>
+      {result.ruleFlags.length > 0 && (
+        <div className="border-b border-foreground/15 px-5 py-4">
+          <h2 className="text-sm font-semibold text-foreground">Findings from the record</h2>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-foreground/85">
+            {result.ruleFlags.map((flag) => (
+              <li key={flag}>{flag}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div className="px-5 py-4">
-        <h2 className="text-sm font-semibold text-foreground">Reasoning</h2>
+        <h2 className="text-sm font-semibold text-foreground">AI summary</h2>
         <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-foreground/85">{result.reason}</p>
         <p className="mt-4 border-t pt-3 text-xs leading-relaxed text-muted-foreground">
           AI suggestion. Confirm with your own assessment before you act on it.

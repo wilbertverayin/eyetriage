@@ -21,6 +21,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const patientFormSchema = z.object({
   // Demographics
@@ -127,8 +128,10 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
   const [isDraggingOver, setIsDraggingOver] = useState(false);
   const [isTabbed, setIsTabbed] = useState(true);
   const [activeSection, setActiveSection] = useState(PHOTO_SECTION);
+  const [hasConsent, setHasConsent] = useState(false);
   const isMobile = useIsMobile();
   const hasPhoto = uploadedImages.length > 0;
+  const canRun = hasPhoto && hasConsent;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   const generatedId = useId();
@@ -273,7 +276,13 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
     setIsProcessing(true);
     onTriageResult(null); 
 
+    if (!hasConsent) {
+      toast({ title: "Consent needed", description: "Confirm the patient agreed to send the photo for AI review.", variant: "destructive" });
+      return;
+    }
+
     const analysisInput: AnalyzeEyeImageInput = {
+      consent: true,
       photoDataUri: primaryImg.dataUri,
       patientLocation: data.patientLocation,
       sex: data.sex,
@@ -774,20 +783,33 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
                 ))
               )}
 
+              <div className="flex items-start gap-3 border border-foreground/15 bg-muted/40 p-3">
+                <Checkbox
+                  id={`${generatedId}-consent`}
+                  checked={hasConsent}
+                  onCheckedChange={(checked) => setHasConsent(checked === true)}
+                  className="mt-0.5"
+                />
+                <Label htmlFor={`${generatedId}-consent`} className="text-sm font-normal leading-relaxed">
+                  The patient agreed to send this photo to an AI service for review. The photo shows no name or face
+                  beyond the eye.
+                </Label>
+              </div>
+
               <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
                 <Button
                   type="submit"
                   size="lg"
-                  variant={hasPhoto ? 'go' : 'destructive'}
+                  variant={canRun ? 'go' : 'destructive'}
                   className="w-full disabled:opacity-100 sm:w-auto"
-                  disabled={isProcessing || !hasPhoto}
-                  aria-describedby={hasPhoto ? undefined : `${generatedId}-needs-photo`}
+                  disabled={isProcessing || !canRun}
+                  aria-describedby={canRun ? undefined : `${generatedId}-needs-photo`}
                 >
                   {isProcessing ? "Running triage…" : "Run triage"}
                 </Button>
-                {!hasPhoto && (
+                {!canRun && (
                   <p id={`${generatedId}-needs-photo`} className="text-sm text-muted-foreground">
-                    Add an eye photo to run the triage.
+                    {hasPhoto ? 'Tick the consent box to run the triage.' : 'Add an eye photo to run the triage.'}
                   </p>
                 )}
               </div>
