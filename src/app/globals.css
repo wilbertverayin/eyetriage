@@ -37,6 +37,8 @@
 
     --ring: 48% 0.15 255;
     --radius: 0.125rem;
+    --font-sans: Archivo, system-ui, sans-serif;
+    --font-display: Archivo, system-ui, sans-serif;
 
     --triage-urgent: 52% 0.19 27;
     --triage-urgent-soft: 96% 0.02 27;
@@ -116,6 +118,83 @@
   }
 }
 
+/* "Classic" design: the original orange theme with PT Sans and Playfair Display,
+   switched on by html[data-design="classic"] (see DesignToggleButton). */
+@layer base {
+  html[data-design="classic"] {
+    --background: 100.0% 0 0;
+    --foreground: 31.5% 0.034 249;
+    --muted: 91.9% 0.018 248;
+    --muted-foreground: 49.9% 0.061 249;
+    --popover: 100.0% 0 0;
+    --popover-foreground: 31.5% 0.034 249;
+    --card: 100.0% 0 0;
+    --card-foreground: 31.5% 0.034 249;
+    --border: 84.0% 0.018 248;
+    --input: 88.1% 0.013 248;
+    --primary: 70.1% 0.196 45;
+    --primary-foreground: 100.0% 0 0;
+    --secondary: 93.5% 0.014 248;
+    --secondary-foreground: 31.5% 0.034 249;
+    --accent: 89.2% 0.063 55;
+    --accent-foreground: 23.5% 0.058 53;
+    --destructive: 57.9% 0.214 27;
+    --destructive-foreground: 100.0% 0 0;
+    --ring: 70.1% 0.196 45;
+    --chart-1: 67.7% 0.157 35;
+    --chart-2: 63.1% 0.101 183;
+    --chart-3: 37.9% 0.044 226;
+    --chart-4: 83.4% 0.119 88;
+    --chart-5: 78.3% 0.126 59;
+    --sidebar-background: 95.8% 0.022 244;
+    --sidebar-foreground: 31.5% 0.034 249;
+    --sidebar-primary: 70.1% 0.196 45;
+    --sidebar-primary-foreground: 100.0% 0 0;
+    --sidebar-accent: 89.2% 0.063 55;
+    --sidebar-accent-foreground: 23.5% 0.058 53;
+    --sidebar-border: 84.0% 0.018 248;
+    --sidebar-ring: 70.1% 0.196 45;
+    --radius: 0.75rem;
+    --font-sans: 'PT Sans', system-ui, sans-serif;
+    --font-display: 'Playfair Display', Georgia, serif;
+  }
+
+  html.dark[data-design="classic"] {
+    --background: 15.5% 0.006 264;
+    --foreground: 96.0% 0.004 265;
+    --muted: 25.6% 0.026 264;
+    --muted-foreground: 79.4% 0.019 264;
+    --popover: 15.5% 0.006 264;
+    --popover-foreground: 96.0% 0.004 265;
+    --card: 20.6% 0.018 264;
+    --card-foreground: 96.0% 0.004 265;
+    --border: 30.7% 0.026 264;
+    --input: 32.3% 0.036 264;
+    --primary: 77.4% 0.163 60;
+    --primary-foreground: 18.9% 0.021 249;
+    --secondary: 28.5% 0.030 264;
+    --secondary-foreground: 87.8% 0.011 265;
+    --accent: 49.8% 0.121 56;
+    --accent-foreground: 100.0% 0 0;
+    --destructive: 66.7% 0.156 22;
+    --destructive-foreground: 100.0% 0 0;
+    --ring: 77.4% 0.163 60;
+    --chart-1: 61.7% 0.153 263;
+    --chart-2: 77.5% 0.136 167;
+    --chart-3: 77.9% 0.122 64;
+    --chart-4: 70.8% 0.155 314;
+    --chart-5: 67.8% 0.171 2;
+    --sidebar-background: 18.8% 0.009 264;
+    --sidebar-foreground: 91.9% 0.007 265;
+    --sidebar-primary: 77.4% 0.163 60;
+    --sidebar-primary-foreground: 18.9% 0.021 249;
+    --sidebar-accent: 49.8% 0.121 56;
+    --sidebar-accent-foreground: 100.0% 0 0;
+    --sidebar-border: 30.7% 0.026 264;
+    --sidebar-ring: 77.4% 0.163 60;
+  }
+}
+
 @layer base {
   * {
     @apply border-border;
@@ -143,6 +222,13 @@
   .font-wide {
     font-stretch: 125%;
     font-variation-settings: "wdth" 125;
+  }
+  html[data-design="classic"] .font-wide {
+    font-family: var(--font-display);
+    font-stretch: normal;
+    font-variation-settings: normal;
+    text-transform: none;
+    letter-spacing: normal;
   }
 }
 

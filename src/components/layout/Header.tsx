@@ -1,12 +1,16 @@
 import AppLogo from './AppLogo';
 import { ThemeToggleButton } from './ThemeToggleButton';
+import { DesignToggleButton } from './DesignToggleButton';
 
 export default function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-foreground/80 bg-background">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <AppLogo />
-        <ThemeToggleButton />
+        <div className="flex items-center gap-1">
+          <DesignToggleButton />
+          <ThemeToggleButton />
+        </div>
       </div>
     </header>
   );
