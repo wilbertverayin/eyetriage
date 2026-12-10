@@ -2,11 +2,26 @@
 
 import { analyzeEyeImage, AnalyzeEyeImageInput, AnalyzeEyeImageOutput } from "@/ai/flows/analyze-eye-image";
 import { hasAiApiKey } from "@/ai/gemini";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { headers } from "next/headers";
+
+async function clientIp(): Promise<string> {
+  const h = await headers();
+  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
+}
 
 export async function performEyeAnalysis(input: AnalyzeEyeImageInput): Promise<AnalyzeEyeImageOutput | { error: string }> {
   if (!hasAiApiKey()) {
     console.error("Neither GOOGLE_GENAI_API_KEY nor GROQ_API_KEY is set; AI triage is unavailable.");
     return { error: "AI triage is not configured on the server. Please contact the EyeTriage team." };
+  }
+  if (input.consent !== true) {
+    return { error: "Confirm that the patient agreed to send the photo for AI review before running the triage." };
+  }
+  const waitSeconds = checkRateLimit(await clientIp());
+  if (waitSeconds > 0) {
+    const minutes = Math.ceil(waitSeconds / 60);
+    return { error: `Too many triage requests from this connection. Try again in about ${minutes} minute${minutes === 1 ? "" : "s"}.` };
   }
   try {
     // Basic validation for data URI
