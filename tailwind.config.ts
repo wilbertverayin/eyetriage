@@ -119,5 +119,11 @@ export default {
       }
     },
   },
-  plugins: [require('tailwindcss-animate')],
+  plugins: [
+    require('tailwindcss-animate'),
+    // `classic:` styles apply when the classic design is on (DesignToggleButton).
+    function ({ addVariant }: { addVariant: (name: string, selector: string) => void }) {
+      addVariant('classic', 'html[data-design="classic"] &');
+    },
+  ],
 } satisfies Config;

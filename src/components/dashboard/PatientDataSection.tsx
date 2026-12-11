@@ -734,7 +734,7 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
   ];
 
   return (
-    <Card className="w-full min-w-0 rounded-none border-foreground/80 shadow-none">
+    <Card className="w-full min-w-0 rounded-none border-foreground/80 shadow-none classic:overflow-hidden classic:rounded-2xl classic:shadow-lg">
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-4 space-y-0 border-b border-foreground/15 px-5 py-4 sm:px-6">
         <div>
           <CardTitle className="text-lg font-semibold">Patient record</CardTitle>

@@ -223,6 +223,10 @@
     font-stretch: 125%;
     font-variation-settings: "wdth" 125;
   }
+  /* Classic: soft grey rules instead of the new design's near-black ones. */
+  html[data-design="classic"] .border-foreground\/80 {
+    border-color: oklch(var(--border));
+  }
   html[data-design="classic"] .font-wide {
     font-family: var(--font-display);
     font-stretch: normal;

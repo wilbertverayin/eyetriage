@@ -81,8 +81,41 @@ export default function HomePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
+      {/* Classic design: centred hero with an orange glow (the pre-redesign look) */}
+      <section className="relative isolate hidden overflow-hidden classic:block">
+        <div aria-hidden="true" className="absolute inset-0 -z-10">
+          <div className="absolute -left-40 -top-56 h-[44rem] w-[44rem] rounded-full bg-[radial-gradient(closest-side,oklch(var(--primary)/0.22),transparent)] blur-2xl" />
+          <div className="absolute -bottom-72 -right-40 h-[44rem] w-[44rem] rounded-full bg-[radial-gradient(closest-side,oklch(85%_0.15_85/0.25),transparent)] blur-2xl" />
+        </div>
+        <div className="mx-auto max-w-4xl px-6 py-24 text-center sm:py-32">
+          <span className="inline-block rounded-full border border-primary/50 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+            Free decision support
+          </span>
+          <h1 className="mt-5 font-headline text-4xl font-bold tracking-tight text-foreground sm:text-6xl">
+            Decide where an eye patient goes next.
+          </h1>
+          <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
+            EyeTriage helps health workers in rural and underserved communities in the Philippines decide
+            whether an eye complaint needs urgent referral, a consult this week, or care at the health unit.
+          </p>
+          <p className="mx-auto mt-4 max-w-2xl text-xs leading-relaxed text-muted-foreground">
+            Built by Filipino doctors and developers. Free to use. Decision support only, not a diagnosis.
+          </p>
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-4">
+            <Button asChild size="lg" className="h-12 px-8 text-base shadow-lg">
+              <Link href="/dashboard">
+                Get Started <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+            <Link href="#how" className="text-sm font-semibold text-foreground hover:text-primary">
+              Read before use
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* Opening: acuity-chart headline */}
-      <section id="about" className="scroll-mt-20">
+      <section id="about" className="scroll-mt-20 classic:hidden">
         <div className="mx-auto max-w-6xl px-4 pb-12 pt-10 sm:px-6 md:pt-14 lg:pb-16">
           <div className="min-w-0">
             <h1 className="font-wide font-extrabold uppercase leading-[0.98] text-foreground [container-type:inline-size]">
@@ -128,7 +161,7 @@ export default function HomePage() {
       {/* Directions and warnings, set like a package insert */}
       <section id="how" className="scroll-mt-20">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20">
-          <article id="safety" className="scroll-mt-20 border border-foreground/80 bg-card">
+          <article id="safety" className="scroll-mt-20 border border-foreground/80 bg-card classic:overflow-hidden classic:rounded-2xl classic:shadow-lg">
             <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-foreground/80 px-5 py-4 sm:px-8">
               <h2 className="font-wide text-xl font-extrabold uppercase tracking-[0.02em]">Read before use</h2>
               <p className="font-mono text-xs text-muted-foreground">For qualified health professionals</p>
