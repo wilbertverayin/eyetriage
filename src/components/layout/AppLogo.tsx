@@ -19,9 +19,6 @@ export default function AppLogo() {
         EyeTriage
       </span>
       <span className="font-mono text-[0.6875rem] text-muted-foreground classic:hidden">PH</span>
-      <span className="hidden rounded-full border border-primary/50 px-2.5 py-0.5 text-xs font-semibold text-primary classic:inline-block">
-        Beta
-      </span>
     </Link>
   );
 }

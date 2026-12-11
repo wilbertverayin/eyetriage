@@ -61,7 +61,6 @@ export default function RootLayout({
             enableSystem
             disableTransitionOnChange
         >
-          <div role="note" className="bg-foreground px-4 py-1.5 text-center font-mono text-[0.75rem] text-background">DEMO: decision support only. Not for clinical decisions and not medical advice.</div>
           <Header />
           <main className="min-h-[60vh]">
             {children}
