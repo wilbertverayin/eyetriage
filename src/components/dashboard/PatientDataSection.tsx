@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState, useRef, useId } from 'react';
+import React, { useState, useRef, useId, useEffect } from 'react';
 import { useForm, SubmitHandler, SubmitErrorHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -22,6 +22,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import ReadBeforeUse, { hasRecentlyRead, markRead } from "@/components/dashboard/ReadBeforeUse";
 
 const patientFormSchema = z.object({
   // Demographics
@@ -129,9 +130,32 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
   const [isTabbed, setIsTabbed] = useState(true);
   const [activeSection, setActiveSection] = useState(PHOTO_SECTION);
   const [hasConsent, setHasConsent] = useState(false);
+  const [hasRead, setHasRead] = useState(false);
+  const [isReadOpen, setIsReadOpen] = useState(false);
+
+  // The notes open on arrival unless "I understand" was clicked in the last hour.
+  useEffect(() => {
+    const read = hasRecentlyRead();
+    setHasRead(read);
+    setIsReadOpen(!read);
+  }, []);
+
+  const handleUnderstand = () => {
+    markRead();
+    setHasRead(true);
+    setIsReadOpen(false);
+  };
   const isMobile = useIsMobile();
   const hasPhoto = uploadedImages.length > 0;
-  const canRun = hasPhoto && hasConsent;
+  const canRun = hasPhoto && hasConsent && hasRead;
+  const missing = [
+    !hasPhoto && 'add an eye photo',
+    !hasRead && 'read the notes before use',
+    !hasConsent && 'tick the consent box',
+  ].filter(Boolean) as string[];
+  const missingHint = missing.length
+    ? `${missing.length > 1 ? `${missing.slice(0, -1).join(', ')} and ${missing[missing.length - 1]}` : missing[0]} to run the triage.`.replace(/^./, (c) => c.toUpperCase())
+    : '';
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   const generatedId = useId();
@@ -275,6 +299,13 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
     setImageError(null);
     setIsProcessing(true);
     onTriageResult(null); 
+
+    if (!hasRecentlyRead()) {
+      // The hour ran out while the page was open.
+      setHasRead(false);
+      setIsReadOpen(true);
+      return;
+    }
 
     if (!hasConsent) {
       toast({ title: "Consent needed", description: "Confirm the patient agreed to send the photo for AI review.", variant: "destructive" });
@@ -734,7 +765,7 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
   ];
 
   return (
-    <Card className="w-full min-w-0 rounded-none border-foreground/80 shadow-none">
+    <Card className="w-full min-w-0 rounded-none border-foreground/80 shadow-none classic:overflow-hidden classic:rounded-2xl classic:shadow-lg">
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-4 space-y-0 border-b border-foreground/15 px-5 py-4 sm:px-6">
         <div>
           <CardTitle className="text-lg font-semibold">Patient record</CardTitle>
@@ -807,9 +838,12 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
                 >
                   {isProcessing ? "Running triage…" : "Run triage"}
                 </Button>
+                <Button type="button" size="lg" variant="outline" className="w-full sm:w-auto" onClick={() => setIsReadOpen(true)}>
+                  Read before use
+                </Button>
                 {!canRun && (
                   <p id={`${generatedId}-needs-photo`} className="text-sm text-muted-foreground">
-                    {hasPhoto ? 'Tick the consent box to run the triage.' : 'Add an eye photo to run the triage.'}
+                    {missingHint}
                   </p>
                 )}
               </div>
@@ -817,6 +851,7 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
           </Form>
         </TooltipProvider>
       </CardContent>
+      <ReadBeforeUse open={isReadOpen} onOpenChange={setIsReadOpen} onUnderstand={handleUnderstand} />
     </Card>
   );
 }

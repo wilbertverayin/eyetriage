@@ -19,28 +19,6 @@ const chartLines = [
   { text: 'next.', k: 0.062, notation: '20/50' },
 ];
 
-const directions = [
-  {
-    title: 'Record the case',
-    body: 'Age, chief complaint, history and what you found on exam. Every field is optional, so enter what you have.',
-  },
-  {
-    title: 'Photograph the eye',
-    body: 'One to three clear photos of the front of the eye, in good light. Pick the sharpest as the primary photo.',
-  },
-  {
-    title: 'Read the triage level',
-    body: 'You get one of the three levels and the reasoning behind it. The decision stays yours.',
-  },
-];
-
-const warnings = [
-  'It is decision support. It does not replace your clinical judgment; every diagnosis and treatment decision stays with you.',
-  'EyeTriage does not save patient data or images.',
-  'To produce a result, the details and photo you enter are sent to Google’s Gemini AI service, or to Groq when Gemini is busy.',
-  'Do not enter names, full addresses or anything else that identifies the patient.',
-];
-
 const structuredData = JSON.stringify({
   '@context': 'https://schema.org',
   '@type': 'WebApplication',
@@ -81,8 +59,38 @@ export default function HomePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
+      {/* Classic design: centred hero with an orange glow (the pre-redesign look) */}
+      <section className="relative isolate hidden overflow-hidden classic:block">
+        <div aria-hidden="true" className="absolute inset-0 -z-10">
+          <div className="absolute -left-40 -top-56 h-[44rem] w-[44rem] rounded-full bg-[radial-gradient(closest-side,oklch(var(--primary)/0.22),transparent)] blur-2xl" />
+          <div className="absolute -bottom-72 -right-40 h-[44rem] w-[44rem] rounded-full bg-[radial-gradient(closest-side,oklch(85%_0.15_85/0.25),transparent)] blur-2xl" />
+        </div>
+        <div className="mx-auto max-w-4xl px-6 py-24 text-center sm:py-32">
+          <span className="inline-block rounded-full border border-primary/50 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+            Free decision support
+          </span>
+          <h1 className="mt-5 font-headline text-4xl font-bold tracking-tight text-foreground sm:text-6xl">
+            Decide where an eye patient goes next.
+          </h1>
+          <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
+            EyeTriage helps health workers in rural and underserved communities in the Philippines decide
+            whether an eye complaint needs urgent referral, a consult this week, or care at the health unit.
+          </p>
+          <p className="mx-auto mt-4 max-w-2xl text-xs leading-relaxed text-muted-foreground">
+            Built by Filipino doctors and developers. Free to use. Decision support only, not a diagnosis.
+          </p>
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-4">
+            <Button asChild size="lg" className="h-12 px-8 text-base shadow-lg">
+              <Link href="/dashboard">
+                Get Started <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </section>
+
       {/* Opening: acuity-chart headline */}
-      <section id="about" className="scroll-mt-20">
+      <section id="about" className="scroll-mt-20 classic:hidden">
         <div className="mx-auto max-w-6xl px-4 pb-12 pt-10 sm:px-6 md:pt-14 lg:pb-16">
           <div className="min-w-0">
             <h1 className="font-wide font-extrabold uppercase leading-[0.98] text-foreground [container-type:inline-size]">
@@ -112,63 +120,15 @@ export default function HomePage() {
               whether an eye complaint needs urgent referral, a consult this week, or care at the health unit.
             </p>
             <div className="mt-8">
-              <Link
-                href="#how"
-                className="whitespace-nowrap text-sm font-medium text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors duration-150 hover:decoration-foreground"
-              >
-                Read before use
-              </Link>
+              <Button asChild size="lg" variant="go" className="h-12 px-6">
+                <Link href="/dashboard">
+                  Start a triage <ArrowRight aria-hidden="true" />
+                </Link>
+              </Button>
             </div>
             <p className="mt-6 font-mono text-xs text-muted-foreground">Built by Filipino doctors and developers. Free to use.</p>
           </div>
 
-        </div>
-      </section>
-
-      {/* Directions and warnings, set like a package insert */}
-      <section id="how" className="scroll-mt-20">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-20">
-          <article id="safety" className="scroll-mt-20 border border-foreground/80 bg-card">
-            <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-foreground/80 px-5 py-4 sm:px-8">
-              <h2 className="font-wide text-xl font-extrabold uppercase tracking-[0.02em]">Read before use</h2>
-              <p className="font-mono text-xs text-muted-foreground">For qualified health professionals</p>
-            </header>
-            <div className="grid lg:grid-cols-2">
-              <div className="px-5 py-7 sm:px-8 sm:py-9">
-                <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Directions</h3>
-                <ol className="mt-6 space-y-6">
-                  {directions.map((d, i) => (
-                    <li key={d.title} className="grid grid-cols-[1.75rem_minmax(0,1fr)]">
-                      <span className="pt-0.5 font-mono text-sm">{i + 1}.</span>
-                      <div>
-                        <p className="font-semibold">{d.title}</p>
-                        <p className="mt-1 leading-relaxed text-muted-foreground">{d.body}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-              <div className="border-t border-foreground/15 px-5 py-7 sm:px-8 sm:py-9 lg:border-l lg:border-t-0">
-                <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Warnings</h3>
-                <ol className="mt-6 space-y-4">
-                  {warnings.map((w, i) => (
-                    <li key={w} className="grid grid-cols-[1.75rem_minmax(0,1fr)]">
-                      <span className="pt-0.5 font-mono text-sm">{String.fromCharCode(97 + i)}.</span>
-                      <p className="leading-relaxed">{w}</p>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            </div>
-          </article>
-
-          <div className="mt-8">
-            <Button asChild size="lg" variant="go" className="h-12 px-6">
-              <Link href="/dashboard">
-                I understand, start a triage <ArrowRight aria-hidden="true" />
-              </Link>
-            </Button>
-          </div>
         </div>
       </section>
 

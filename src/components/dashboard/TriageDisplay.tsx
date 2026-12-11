@@ -25,7 +25,7 @@ const levelStyle = (urgency: AnalyzeEyeImageOutput['triageUrgency'] | undefined)
 
 function Panel({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <section aria-live="polite" aria-label="Triage result" className={`border border-foreground/80 bg-card ${className}`}>
+    <section aria-live="polite" aria-label="Triage result" className={`border border-foreground/80 bg-card classic:overflow-hidden classic:rounded-2xl classic:shadow-lg ${className}`}>
       {children}
     </section>
   );

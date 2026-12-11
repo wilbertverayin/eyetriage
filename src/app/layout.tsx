@@ -5,6 +5,7 @@ import { Toaster } from '@/components/ui/toaster';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
 import { ThemeProvider } from "@/components/theme-provider";
+import { BASE_FONTS_HREF, DESIGN_INIT_SCRIPT } from "@/lib/design";
 
 const title = 'EyeTriage: Eye Triage and Referral Support for Health Workers';
 const description =
@@ -46,11 +47,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-design="classic" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: DESIGN_INIT_SCRIPT }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+        <link href={BASE_FONTS_HREF} rel="stylesheet" />
       </head>
       <body className="font-sans antialiased">
         <ThemeProvider
@@ -59,7 +61,6 @@ export default function RootLayout({
             enableSystem
             disableTransitionOnChange
         >
-          <div role="note" className="bg-foreground px-4 py-1.5 text-center font-mono text-[0.75rem] text-background">DEMO: decision support only. Not for clinical decisions and not medical advice.</div>
           <Header />
           <main className="min-h-[60vh]">
             {children}

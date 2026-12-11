@@ -11,9 +11,9 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Archivo', 'system-ui', 'sans-serif'],
-        body: ['Archivo', 'system-ui', 'sans-serif'],
-        headline: ['Archivo', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-sans)'],
+        body: ['var(--font-sans)'],
+        headline: ['var(--font-display)'],
         mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
         code: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
       },
@@ -119,5 +119,11 @@ export default {
       }
     },
   },
-  plugins: [require('tailwindcss-animate')],
+  plugins: [
+    require('tailwindcss-animate'),
+    // `classic:` styles apply when the classic design is on (DesignToggleButton).
+    function ({ addVariant }: { addVariant: (name: string, selector: string) => void }) {
+      addVariant('classic', 'html[data-design="classic"] &');
+    },
+  ],
 } satisfies Config;
