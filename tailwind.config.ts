@@ -1,5 +1,6 @@
 
 import type {Config} from 'tailwindcss';
+import tailwindcssAnimate from 'tailwindcss-animate';
 
 export default {
   darkMode: ['class'],
@@ -120,7 +121,7 @@ export default {
     },
   },
   plugins: [
-    require('tailwindcss-animate'),
+    tailwindcssAnimate,
     // `classic:` styles apply when the classic design is on (DesignToggleButton).
     function ({ addVariant }: { addVariant: (name: string, selector: string) => void }) {
       addVariant('classic', 'html[data-design="classic"] &');
