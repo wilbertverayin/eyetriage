@@ -1,5 +1,5 @@
-# EyeTriage: AI-Powered Support for Smarter Referrals
+# EyeTriage: Eye Triage and Referral Support for Health Workers
 
-This is a NextJS starter (EyeTriage: AI-Powered Support for Smarter Referrals) in Firebase Studio.
+Live at https://eyetriage.visibleclinic.com, deployed on Vercel.
 
 To get started, take a look at src/app/page.tsx.
