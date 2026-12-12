@@ -16,6 +16,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import ReadBeforeUse, { hasRecentlyRead, markRead } from "@/components/dashboard/ReadBeforeUse";
+import { runTriage } from '@/lib/run-triage';
 import { patientFormSchema, patientFormDefaults, type PatientFormValues } from './patient-form/schema';
 import PhotoStep, { type UploadedImage } from './patient-form/PhotoStep';
 import DemographicsStep from './patient-form/DemographicsStep';
@@ -105,20 +106,6 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
     }
 
     setImageError(null);
-    setIsProcessing(true);
-    onTriageResult(null); 
-
-    if (!hasRecentlyRead()) {
-      // The hour ran out while the page was open.
-      setHasRead(false);
-      setIsReadOpen(true);
-      return;
-    }
-
-    if (!hasConsent) {
-      toast({ title: "Consent needed", description: "Confirm the patient agreed to send the photo for AI review.", variant: "destructive" });
-      return;
-    }
 
     const analysisInput: AnalyzeEyeImageInput = {
       consent: true,
@@ -158,14 +145,18 @@ export default function PatientDataSection({ onTriageResult, isProcessing, setIs
       grossExaminationOS: data.grossExaminationOS,
     };
 
-    let result: AnalyzeEyeImageOutput | { error: string };
-    try {
-      result = await performEyeAnalysis(analysisInput);
-    } catch {
-      result = { error: 'The server did not respond. Check your connection and try again.' };
-    }
-    onTriageResult(result);
-    setIsProcessing(false);
+    await runTriage<AnalyzeEyeImageOutput>({
+      hasRecentlyRead,
+      hasConsent,
+      setIsProcessing,
+      onTriageResult,
+      onReadExpired: () => {
+        setHasRead(false);
+        setIsReadOpen(true);
+      },
+      onConsentMissing: () => toast({ title: "Consent needed", description: "Confirm the patient agreed to send the photo for AI review.", variant: "destructive" }),
+      analyse: () => performEyeAnalysis(analysisInput),
+    });
   };
   
   const onInvalid: SubmitErrorHandler<PatientFormValues> = (errors) => {
