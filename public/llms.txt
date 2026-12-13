@@ -1,0 +1,14 @@
+# EyeTriage
+
+> EyeTriage is a free demo tool that gives eye triage and referral support to health workers in the Philippines.
+
+For nurses, midwives and doctors who see eye complaints and must decide where the patient goes next.
+The health worker enters a short patient record and an eye photo; a rule engine and an AI review return a referral level (Urgent, Refer within week, Manage locally) with the reasoning.
+It is a demonstration, not a medical device: not clinically validated, not a diagnosis, and not for real patient decisions.
+
+## Pages
+- [EyeTriage](https://eyetriage.visibleclinic.com/): Home page describing the tool and how it works.
+- [Support](https://eyetriage.visibleclinic.com/support): Help and feedback.
+
+## Related
+- [Visible Clinic](https://visibleclinic.com/): Websites and digital tools for independent clinics in the Philippines.
