@@ -19,7 +19,7 @@ export function ThemeToggleButton() {
   if (!mounted) {
     // Render a placeholder or null on the server to avoid hydration mismatch
     // A button of the same size can prevent layout shift
-    return <Button variant="ghost" size="icon" disabled className="h-[1.2rem] w-[1.2rem]"><Sun className="h-[1.2rem] w-[1.2rem]" /></Button>;
+    return <Button variant="ghost" size="icon" disabled aria-label="Toggle theme" className="h-[1.2rem] w-[1.2rem]"><Sun className="h-[1.2rem] w-[1.2rem]" /></Button>;
   }
 
   const toggleTheme = () => {
